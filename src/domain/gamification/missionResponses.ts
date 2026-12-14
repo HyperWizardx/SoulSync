@@ -29,9 +29,6 @@ export type StoredResponse =
   | { kind: "pasos"; done: number; total: number; steps: { step: string; done: boolean }[] }
   | { kind: "reto"; challenge: string };
 
-/** Escritos libres: solo se guardan si el estudiante lo autorizó. */
-export const isWriting = (kind: ResponseKind) => kind === "texto" || kind === "gratitud";
-
 /** Psicología necesita permiso actual y autorización original para leer escritos. */
 export function canPsychologyReadResponse(kind: unknown, sharedWriting: boolean, consent: { active: boolean; shareWriting: boolean }): boolean {
   if (!consent.active) return false;

@@ -4,6 +4,7 @@
  * Puntaje bruto 0–25; ×4 = porcentaje 0–100. Un puntaje bruto < 13 indica bienestar bajo y
  * ≤ 7 sugiere buscar una valoración profesional. Se pide cada 14 días, como define la escala.
  */
+import { dayOf, daysBetween } from "@/domain/gamification/progression";
 export const WHO5_CODE = "WHO5";
 export const WHO5_MAX = 25;
 /** La escala pregunta por las últimas dos semanas: no se repite antes. */
@@ -57,14 +58,14 @@ export const WHO5_BAND_COPY: Record<Who5Band, { title: string; body: string }> =
 /** ¿Toca responder? Sí si nunca se respondió o pasaron al menos 14 días desde la última vez. */
 export function who5Due(lastAnsweredAt: string | null | undefined, today: string): boolean {
   if (!lastAnsweredAt) return true;
-  const days = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${lastAnsweredAt.slice(0, 10)}T00:00:00Z`)) / 86_400_000;
+  const days = daysBetween(dayOf(lastAnsweredAt), today);
   return Number.isNaN(days) || days >= WHO5_INTERVAL_DAYS;
 }
 
 /** Días que faltan para el próximo pergamino (0 si ya toca). */
 export function who5DaysLeft(lastAnsweredAt: string | null | undefined, today: string): number {
   if (!lastAnsweredAt) return 0;
-  const days = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${lastAnsweredAt.slice(0, 10)}T00:00:00Z`)) / 86_400_000;
+  const days = daysBetween(dayOf(lastAnsweredAt), today);
   return Number.isNaN(days) ? 0 : Math.max(0, Math.ceil(WHO5_INTERVAL_DAYS - days));
 }
 

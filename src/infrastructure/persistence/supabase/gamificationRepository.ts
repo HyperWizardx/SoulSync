@@ -6,7 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { REWARD_BY_RARITY, evaluateAchievements, type AchievementContext } from "@/domain/gamification/achievements";
-import { applyXp, isoDay } from "@/domain/gamification/progression";
+import { applyXp, effectiveStreak, isoDay } from "@/domain/gamification/progression";
 import { WHO5_CODE } from "@/domain/wellbeing/who5";
 import { weeksWithGoal } from "@/domain/wellbeing/activity";
 import { loadActivityLogs } from "./activityRepository";
@@ -37,7 +37,7 @@ export async function buildAchievementContext(
 ): Promise<AchievementContext> {
   const today = isoDay(Date.now());
   const [profRes, misRes, checkRes, predRes, worldRes, invRes, scaleRes, activity, guildRes, chestRes] = await Promise.all([
-    db.from("profiles").select("level,streak,daily_goal").eq("user_id", userId).maybeSingle(),
+    db.from("profiles").select("level,streak,daily_goal,last_mission_date").eq("user_id", userId).maybeSingle(),
     db.from("mission_completions").select("category,is_ar,completed_date").eq("user_id", userId).limit(2000),
     db.from("wellbeing_checkins").select("id", { count: "exact", head: true }).eq("user_id", userId),
     db.from("wellbeing_predictions").select("id", { count: "exact", head: true }).eq("user_id", userId),
@@ -71,7 +71,7 @@ export async function buildAchievementContext(
   return {
     missions: missionsRows.length,
     missionsAR,
-    streak: profRes.data?.streak ?? 0,
+    streak: effectiveStreak(profRes.data?.streak ?? 0, profRes.data?.last_mission_date ?? null, Date.now()),
     level: profRes.data?.level ?? 1,
     byCategory,
     categoriesWith5,

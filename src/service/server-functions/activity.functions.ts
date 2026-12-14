@@ -10,7 +10,8 @@ import { evaluateAndGrant } from "@/infrastructure/persistence/supabase/gamifica
 
 export type { ActivityPayload } from "@/infrastructure/persistence/supabase/activityRepository";
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+// Las semanas activas dan logros: no se aceptan fechas pasadas ni futuras (solo hoy ±1 día).
+import { localDate as isoDate } from "./localDate";
 
 /** Semana actual de actividad. `today` = fecha local del teléfono (la semana va de lunes a domingo). */
 export const getActivityWeek = createServerFn({ method: "GET" })

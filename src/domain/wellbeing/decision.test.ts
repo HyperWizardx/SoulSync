@@ -69,4 +69,7 @@ describe("Confianza y contexto", () => {
     const s = suggestMissions([{ key: "sleepDeficit", label: "", contribution: 0.3, value: 0.8, direction: "riesgo", description: "" }]);
     expect(s[0].missionId).toBe("breath-night");
   });
+  it("ante malestar en la escala no sugiere misión (se deriva a Bienestar)", () => {
+    expect(suggestMissions([{ key: "scaleDistress", label: "", contribution: 0.5, value: 1, direction: "riesgo", description: "" }])).toEqual([]);
+  });
 });

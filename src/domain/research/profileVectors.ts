@@ -4,8 +4,8 @@
  */
 import type { ProfileVector } from './clustering';
 import type { StudentSnapshot } from './ports';
+import { daysBetween } from '@/domain/gamification/progression';
 
-const DAY = 86_400_000;
 const mean = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
 
 export function buildProfileVectors(
@@ -14,7 +14,7 @@ export function buildProfileVectors(
   today: string,
   minCheckins = 5,
 ): ProfileVector[] {
-  const within14 = (d: string) => { const diff = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${d.slice(0, 10)}T00:00:00Z`)) / DAY; return diff >= 0 && diff < 14; };
+  const within14 = (d: string) => { const diff = daysBetween(d.slice(0, 10), today); return diff >= 0 && diff < 14; };
   const byUser = new Map<string, StudentSnapshot['checkins']>();
   for (const c of data.checkins) {
     if (!consented.has(c.user_id) || !within14(c.checkin_date)) continue;

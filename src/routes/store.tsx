@@ -25,7 +25,7 @@ export const Route = createFileRoute("/store")({
 });
 
 function StorePage() {
-  const { user, isLoading, loadError, retry, retrying, buyItem, useItem: applyItem, toggleEquip } = useUserStore();
+  const { user, isLoading, loadError, retry, retrying, buyItem, useItem: applyItem, toggleEquip, storeBusy } = useUserStore();
 
   const owned = (item: StoreItem) => user.items.find((i) => i.item_name === item.name);
   const equippedCount = user.items.filter((i) => i.equipped).length;
@@ -85,7 +85,7 @@ function StorePage() {
           <button
             onClick={() => handleBuy(item)}
             aria-label={item.kind === "permanent" && qty > 0 ? `${item.name} ya es tuyo` : `Comprar ${item.name} por ${item.price} ${item.currency === "coins" ? "monedas" : "gemas"}`}
-            disabled={item.kind === "permanent" && qty > 0}
+            disabled={storeBusy || (item.kind === "permanent" && qty > 0)}
             className="flex min-h-9 flex-1 items-center justify-center gap-1 rounded-lg bg-primary/10 text-xs font-semibold text-foreground transition-all hover:bg-primary/20 active:scale-95 disabled:opacity-40"
           >
             {item.kind === "permanent" && qty > 0
@@ -95,7 +95,8 @@ function StorePage() {
           {qty > 0 && item.kind === "consumable" && (
             <button
               onClick={() => handleUse(item)}
-              className="flex min-h-9 flex-1 items-center justify-center rounded-lg bg-soul-teal/15 text-xs font-semibold text-soul-teal transition-all hover:bg-soul-teal/25 active:scale-95"
+              disabled={storeBusy}
+              className="flex min-h-9 flex-1 items-center justify-center rounded-lg bg-soul-teal/15 text-xs font-semibold text-soul-teal transition-all hover:bg-soul-teal/25 active:scale-95 disabled:opacity-40"
             >
               Usar
             </button>
@@ -103,7 +104,7 @@ function StorePage() {
           {qty > 0 && item.kind === "permanent" && (
             <button
               onClick={() => handleEquip(item)}
-              disabled={!inv?.equipped && equippedCount >= MAX_EQUIPPED}
+              disabled={storeBusy || (!inv?.equipped && equippedCount >= MAX_EQUIPPED)}
               className="flex min-h-9 flex-1 items-center justify-center rounded-lg bg-soul-gold/15 text-xs font-semibold text-soul-gold transition-all hover:bg-soul-gold/25 active:scale-95 disabled:opacity-40"
             >
               {inv?.equipped ? "Quitar" : "Equipar"}

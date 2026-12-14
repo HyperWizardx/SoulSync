@@ -40,6 +40,7 @@ export function useProfileActions() {
         },
       }),
     onSuccess: invalidate,
+    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudieron guardar tus ajustes"),
   });
 
   const updateUser = useCallback(

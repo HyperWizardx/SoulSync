@@ -48,7 +48,9 @@ export async function fetchAll<T>(page: (from: number, to: number) => PromiseLik
   const rows: T[] = [];
   for (let from = 0; from < maxRows; from += pageSize) {
     const { data, error } = await page(from, from + pageSize - 1);
-    if (error || !data) break;
+    // Un error a mitad no puede pasar por datos completos (exportación, entrenamiento, panel).
+    if (error) throw new Error("No se pudieron leer todos los datos. Intenta de nuevo.");
+    if (!data) break;
     rows.push(...data);
     if (data.length < pageSize) break;
   }

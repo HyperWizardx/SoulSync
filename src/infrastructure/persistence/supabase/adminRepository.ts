@@ -50,14 +50,14 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
       const { error } = await supabase.from('academic_calendar').delete().eq('id', id);
       if (error) throw new Error('No se pudo eliminar el periodo.');
     },
-    async loadStudents(withEmails, since, sinceTs) {
+    async loadStudents(withEmails, since, missionsSince, scalesSince) {
   const [profiles, consents, checkins, missions, tasks, scales] = await Promise.all([
     fetchAll((a, b) => reader.from("profiles").select("user_id, name, level, streak, archetype, daily_goal, last_mission_date").order("user_id").range(a, b)),
     fetchAll((a, b) => reader.from("research_consent").select("user_id, consent_version, revoked_at, accepted_at").order("accepted_at", { ascending: false }).range(a, b)),
     fetchAll((a, b) => reader.from("wellbeing_checkins").select("user_id, checkin_date, mood, stress, energy, social, sleep_hours, checkin_local_hour, response_seconds").gte("checkin_date", since).order("checkin_date").order("user_id").range(a, b)),
-    fetchAll((a, b) => reader.from("mission_completions").select("user_id, completed_date, completed_at").gte("completed_at", sinceTs).order("completed_at").range(a, b)),
+    fetchAll((a, b) => reader.from("mission_completions").select("user_id, completed_date, completed_at").gte("completed_date", missionsSince).order("completed_at").range(a, b)),
     fetchAll((a, b) => reader.from("task_events").select("user_id, occurred_date, mission_id, status, category, duration_seconds").gte("occurred_date", since).order("occurred_date").order("user_id").range(a, b)),
-    fetchAll((a, b) => reader.from("wellbeing_scales").select("user_id, scale_code, raw_score, max_score, answered_at").gte("answered_at", `${since}T00:00:00Z`).order("answered_at", { ascending: false }).range(a, b)),
+    fetchAll((a, b) => reader.from("wellbeing_scales").select("user_id, scale_code, raw_score, max_score, answered_at").gte("answered_at", `${scalesSince}T00:00:00Z`).order("answered_at", { ascending: false }).range(a, b)),
   ]);
 
   const emails = new Map<string, string>();
@@ -155,7 +155,7 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
     },
     async loadDataset(dataset, ids) {
       const tables = { checkins: 'wellbeing_checkins', task_events: 'task_events', missions: 'mission_completions', predictions: 'wellbeing_predictions', scales: 'wellbeing_scales' } as const;
-      const rows = await fetchAll((a, b) => reader.from(tables[dataset]).select(DATASET_COLUMNS[dataset]).in('user_id', ids).range(a, b) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>);
+      const rows = await fetchAll((a, b) => reader.from(tables[dataset]).select(DATASET_COLUMNS[dataset]).in('user_id', ids).order('id').range(a, b) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>);
       return rows;
     },
     loadActiveCompass: () => loadActiveCompassParams(supabase),

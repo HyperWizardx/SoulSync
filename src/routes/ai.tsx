@@ -102,7 +102,7 @@ function AIPage() {
                 {supportReasons({ riskLevel: data.prediction?.riskLevel, safetyFlags: data.prediction?.safetyFlags, lastScale: data.lastScale }).length > 0 && <SupportBanner />}
 
                 {/* Pergamino del bienestar (WHO-5), cada 14 días */}
-                <Who5Card lastScale={data.lastScale} today={localToday()} pending={who5.isPending} onSubmit={(a) => who5.mutate(a)} />
+                <Who5Card lastScale={data.lastScale} today={localToday()} pending={who5.isPending} onSubmit={(a) => who5.mutateAsync(a)} />
 
                 {/* La brújula primero: es lo que el usuario viene a ver */}
                 {data.prediction ? (

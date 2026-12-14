@@ -29,19 +29,20 @@ export function applyXp(xp: number, level: number, gained: number) {
 
 /**
  * Calcula la racha tras completar una misión hoy.
- * Ayer → +1; hoy → igual; hueco con Escudo Emocional → +1 (y se gasta); si no → 1.
+ * Ayer → +1; hoy → igual; un solo día perdido (anteayer) con Escudo Emocional → +1 (y se gasta); si no → 1.
  */
 export function nextStreak(params: {
   last: string | null;
   today: string;
   yesterday: string;
+  beforeYesterday: string;
   streak: number;
   hasShield: boolean;
 }) {
-  const { last, today, yesterday, streak, hasShield } = params;
+  const { last, today, yesterday, beforeYesterday, streak, hasShield } = params;
   if (last === today) return { streak, shieldUsed: false };
   if (last === yesterday) return { streak: streak + 1, shieldUsed: false };
-  if (hasShield && streak > 0) return { streak: streak + 1, shieldUsed: true };
+  if (hasShield && streak > 0 && last === beforeYesterday) return { streak: streak + 1, shieldUsed: true };
   return { streak: 1, shieldUsed: false };
 }
 
@@ -70,3 +71,15 @@ export const isoDay = (now: number, days = 0) =>
 
 /** Día en Colombia de una marca de tiempo guardada (answered_at, generated_at…). Una fecha sola se deja igual. */
 export const dayOf = (timestamp: string) => (timestamp.length <= 10 ? timestamp : isoDay(Date.parse(timestamp)));
+
+/** Días de diferencia entre dos fechas ISO `YYYY-MM-DD` (NaN si alguna no es válida). */
+export function daysBetween(from: string, to: string): number {
+  const a = Date.parse(`${from}T00:00:00Z`);
+  const b = Date.parse(`${to}T00:00:00Z`);
+  if (Number.isNaN(a) || Number.isNaN(b)) return Number.NaN;
+  return Math.round((b - a) / 86_400_000);
+}
+
+/** Racha vigente: la guardada solo vale si la última misión fue hoy o ayer; si no, ya se rompió (solo se guarda al completar). */
+export const effectiveStreak = (streak: number | null, last: string | null, now: number) =>
+  last && last >= isoDay(now, -1) ? (streak ?? 0) : 0;

@@ -1,8 +1,8 @@
 /** Pruebas de las reglas de progresión del dominio. */
 import { describe, expect, it } from "vitest";
-import { applyDeltas, applyXp, dayOf, isEffectActive, isoDay, nextStreak } from "./progression";
+import { applyDeltas, applyXp, dayOf, effectiveStreak, isEffectActive, isoDay, nextStreak } from "./progression";
 
-const base = { today: "2026-10-20", yesterday: "2026-10-19" };
+const base = { today: "2026-10-20", yesterday: "2026-10-19", beforeYesterday: "2026-10-18" };
 
 describe("progresión", () => {
   it("cada 600 XP se sube un nivel", () => {
@@ -16,8 +16,18 @@ describe("progresión", () => {
   it("la racha no cambia con una segunda misión el mismo día", () => {
     expect(nextStreak({ ...base, last: "2026-10-20", streak: 4, hasShield: true }).streak).toBe(4);
   });
-  it("el escudo salva la racha tras un hueco y se gasta", () => {
-    expect(nextStreak({ ...base, last: "2026-10-15", streak: 4, hasShield: true })).toEqual({ streak: 5, shieldUsed: true });
+  it("el escudo salva la racha tras un solo día perdido y se gasta", () => {
+    expect(nextStreak({ ...base, last: "2026-10-18", streak: 4, hasShield: true })).toEqual({ streak: 5, shieldUsed: true });
+  });
+  it("el escudo no cubre una ausencia larga y no se gasta", () => {
+    expect(nextStreak({ ...base, last: "2026-10-15", streak: 4, hasShield: true })).toEqual({ streak: 1, shieldUsed: false });
+  });
+  it("la racha guardada vale solo si la última misión fue hoy o ayer", () => {
+    const now = Date.parse("2026-10-20T15:00:00Z");
+    expect(effectiveStreak(20, "2026-10-20", now)).toBe(20);
+    expect(effectiveStreak(20, "2026-10-19", now)).toBe(20);
+    expect(effectiveStreak(20, "2026-10-07", now)).toBe(0);
+    expect(effectiveStreak(5, null, now)).toBe(0);
   });
   it("sin escudo un hueco reinicia la racha a 1", () => {
     expect(nextStreak({ ...base, last: "2026-10-15", streak: 4, hasShield: false }).streak).toBe(1);

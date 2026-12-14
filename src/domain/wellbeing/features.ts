@@ -6,19 +6,14 @@ import type {
 } from "@/domain/wellbeing/types";
 import { FEATURE_VERSION } from "@/domain/wellbeing/types";
 import { scaleDistress } from "@/domain/wellbeing/who5";
+import { daysBetween } from "@/domain/gamification/progression";
+
+export { daysBetween };
 
 export const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
 function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
-}
-
-/** Días de diferencia entre dos fechas ISO `YYYY-MM-DD`. */
-export function daysBetween(from: string, to: string): number {
-  const a = Date.parse(`${from}T00:00:00Z`);
-  const b = Date.parse(`${to}T00:00:00Z`);
-  if (Number.isNaN(a) || Number.isNaN(b)) return Number.NaN;
-  return Math.round((b - a) / 86_400_000);
 }
 
 function inWindow(date: string, today: string, startDaysAgo: number, endDaysAgo: number) {

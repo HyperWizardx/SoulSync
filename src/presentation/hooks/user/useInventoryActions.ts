@@ -75,5 +75,7 @@ export function useInventoryActions() {
     [equipMut]
   );
 
-  return { buyItem: buyItemAction, useItem: useItemAction, toggleEquip: toggleEquipAction };
+  // Mientras una compra, uso o equipamiento espera respuesta, los botones se bloquean (sin doble cobro).
+  const storeBusy = buyMut.isPending || useItemMut.isPending || equipMut.isPending;
+  return { buyItem: buyItemAction, useItem: useItemAction, toggleEquip: toggleEquipAction, storeBusy };
 }

@@ -50,7 +50,7 @@ export function planMissionCompletion(
   const today = isoDay(now);
   const { xp, level, leveledUp } = applyXp(state.xp, state.level, gainedXp);
   const { streak, shieldUsed } = nextStreak({
-    last: state.lastMissionDate, today, yesterday: isoDay(now, -1), streak: state.streak, hasShield,
+    last: state.lastMissionDate, today, yesterday: isoDay(now, -1), beforeYesterday: isoDay(now, -2), streak: state.streak, hasShield,
   });
 
   // Los efectos por uso se consumen; el escudo solo si realmente salvó la racha.

@@ -8,12 +8,6 @@ export async function requireRole(deps: AdminDeps, userId: string, role: AdminRo
   if (!access[role]) throw new Error('Acceso restringido: no tienes permisos de administración para esta vista.');
 }
 
-/** Requiere cualquiera de los roles indicados. */
-export async function requireAnyRole(deps: AdminDeps, userId: string, roles: AdminRole[]) {
-  const access = await deps.repository.readAccess(userId);
-  if (!roles.some((r) => access[r])) throw new Error('Acceso restringido: no tienes permisos de administración para esta vista.');
-}
-
 export function consentState(row: { consent_version: string; revoked_at: string | null } | undefined) {
   if (!row) return "ninguno" as const;
   if (row.revoked_at) return "revocado" as const;

@@ -9,13 +9,10 @@ import { GUILD_EMBLEMS, cleanGuildName, isValidGuildCode, normalizeGuildCode } f
 import { claimGuildChest, createGuild, joinGuild, leaveGuild, loadGuild, type GuildView } from "@/infrastructure/persistence/supabase/guildRepository";
 import { evaluateAndGrant } from "@/infrastructure/persistence/supabase/gamificationRepository";
 
+import { localDate } from "./localDate";
+
 export type { GuildView } from "@/infrastructure/persistence/supabase/guildRepository";
 
-/** Fecha local del teléfono; se acepta solo si está a un día de la del servidor (zonas horarias). */
-const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(
-  (d) => Math.abs(Date.parse(`${d}T12:00:00Z`) - Date.now()) <= 2 * 86_400_000,
-  "Fecha fuera de rango",
-);
 const emblem = z.enum(GUILD_EMBLEMS.map((e) => e.key) as [string, ...string[]]);
 
 export interface GuildPayload { guild: GuildView | null; unlockedAchievements: string[] }

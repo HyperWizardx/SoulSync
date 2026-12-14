@@ -7,6 +7,7 @@
 import { baselineLogisticModel, toRiskLevel } from "@/domain/wellbeing/baselineLogistic";
 import { FEATURE_LABELS } from "@/domain/wellbeing/copy";
 import { SEVERE_SCALE_DISTRESS } from "@/domain/wellbeing/who5";
+import { daysBetween as daysAgo } from "@/domain/gamification/progression";
 import type {
   CheckinRecord, DecisionContext, FeatureKey, FeatureSet, RiskLevel, SafetyFlag,
   SignalConfidence, WellbeingModel, WellbeingPrediction,
@@ -14,8 +15,6 @@ import type {
 
 export const DECISION_MODEL_VERSION = "decision-v4";
 
-const DAY = 86_400_000;
-const daysAgo = (date: string, today: string) => (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / DAY;
 const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
 const sd = (v: number[]) => { const m = mean(v); return Math.sqrt(mean(v.map((x) => (x - m) ** 2))); };
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));

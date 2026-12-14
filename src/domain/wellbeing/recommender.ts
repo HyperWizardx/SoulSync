@@ -6,6 +6,7 @@
  * El azar se siembra con estudiante + día: las recomendaciones no cambian en cada recarga.
  */
 import type { TaskCategoryName } from "@/domain/gamification/rewards";
+import { daysBetween as dayDiff } from "@/domain/gamification/progression";
 
 export const RECOMMENDER_VERSION = "thompson-v1";
 export const ARMS: readonly TaskCategoryName[] = ["autocuidado", "reflexion", "movimiento", "social", "cognitivo", "ar"];
@@ -16,8 +17,6 @@ export interface MissionDone { date: string; category: TaskCategoryName }
 export interface CheckinPoint { date: string; mood: number; stress: number }
 export interface Outcome { date: string; category: TaskCategoryName; success: boolean }
 
-const DAY = 86_400_000;
-const dayDiff = (a: string, b: string) => (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY;
 const composite = (c: CheckinPoint) => c.mood - c.stress; // −4 (peor) a 4 (mejor)
 
 /**

@@ -75,7 +75,8 @@ export interface AdminRepository {
   addCalendarPeriod(userId: string, period: Omit<CalendarPeriod, 'id'>): Promise<void>;
   removeCalendarPeriod(id: string): Promise<void>;
   readAccess(userId: string): Promise<AdminAccess>;
-  loadStudents(withEmails: boolean, since: string, sinceTs: string): Promise<StudentSnapshot>;
+  /** since: check-ins y tareas · missionsSince: misiones (día) · scalesSince: escalas (la brújula mira 30 días). */
+  loadStudents(withEmails: boolean, since: string, missionsSince: string, scalesSince: string): Promise<StudentSnapshot>;
   loadDetail(userId: string, since: string): Promise<DetailSnapshot>;
   loadConsents(): Promise<ConsentRow[]>;
   loadDataset(dataset: Exclude<DatasetKey, 'resumen'>, ids: string[]): Promise<Record<string, unknown>[]>;

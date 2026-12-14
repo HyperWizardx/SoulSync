@@ -4,7 +4,7 @@ import { MobileLayout } from "@/presentation/components/layout/MobileLayout";
 import { Settings, ShoppingBag, Users, Edit2, X, Check, LogOut, Sun, Moon, Type, Target as TargetIcon, ShieldCheck, ChevronRight } from "lucide-react";
 import { useAdminAccess } from "@/presentation/hooks/useAdmin";
 import { useUserStore, useProfileSummary } from "@/presentation/hooks/useUserStore";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { MiniAvatar3D } from "@/presentation/components/layout/MiniAvatar3D";
 import { AuraHalo } from "@/presentation/components/avatars/AuraHalo";
@@ -44,12 +44,15 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
-  const { user, isLoading, loadError, retry, retrying, updateUser, updateSettings, archetypeName, signOut, useItem: applyItem, toggleEquip } = useUserStore();
+  const { user, isLoading, loadError, retry, retrying, updateUser, updateSettings, archetypeName, signOut, useItem: applyItem, toggleEquip, storeBusy } = useUserStore();
   const { data: summary } = useProfileSummary();
   const { data: adminAccess } = useAdminAccess();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState(user.name);
+  // Meta diaria mientras se arrastra: se guarda una vez, al soltar (no una petición por movimiento).
+  const [goal, setGoal] = useState<number | null>(null);
+  const goalTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [showSettings, setShowSettings] = useState(false);
   const [expandedAttr, setExpandedAttr] = useState<string | null>(null);
   const archStyle = getArchetypeStyle(user.archetype);
@@ -96,12 +99,14 @@ function ProfilePage() {
     return { name, value: user.attributes[key], category, phrase: CATEGORY_PHRASE[category] };
   });
 
-  const handleSaveName = () => {
-    if (editName.trim()) {
-      updateUser({ name: editName.trim() });
+  const handleSaveName = async () => {
+    const name = editName.trim();
+    if (!name || name === user.name) { setEditing(false); return; }
+    try {
+      await updateUser({ name });
       toast.success("Nombre actualizado");
-    }
-    setEditing(false);
+      setEditing(false);
+    } catch { /* el error ya se mostró; el nombre escrito sigue en el campo */ }
   };
 
   const devicePrefs = useDevicePrefs();
@@ -201,20 +206,25 @@ function ProfilePage() {
 
             {/* Meta diaria */}
             <div>
-              <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1"><TargetIcon className="h-3 w-3" /> Meta diaria: {user.settings.dailyGoal} misiones</p>
+              <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1"><TargetIcon className="h-3 w-3" /> Meta diaria: {goal ?? user.settings.dailyGoal} misiones</p>
               <input
                 type="range"
                 min={1}
                 max={10}
-                value={user.settings.dailyGoal}
-                onChange={(e) => updateSettings({ dailyGoal: Number(e.target.value) })}
+                value={goal ?? user.settings.dailyGoal}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setGoal(v);
+                  clearTimeout(goalTimer.current);
+                  goalTimer.current = setTimeout(() => updateSettings({ dailyGoal: v }), 600);
+                }}
                 aria-label="Meta diaria de misiones"
                 className="w-full accent-primary"
               />
             </div>
 
             <button
-              onClick={() => { setEditing(true); setShowSettings(false); }}
+              onClick={() => { setEditName(user.name); setEditing(true); setShowSettings(false); }}
               className="flex w-full items-center gap-2 rounded-lg p-2 text-sm text-foreground hover:bg-secondary transition-all active:scale-95 min-h-[44px]"
             >
               <Edit2 className="h-4 w-4" /> Cambiar nombre
@@ -410,7 +420,8 @@ function ProfilePage() {
                           const ok = await applyItem(item.key);
                           if (ok) toast.success(`${item.name} activado`, { icon: <GameIcon name={item.icon} className="h-5 w-5 text-soul-gold" /> });
                         }}
-                        className="rounded-lg bg-soul-teal/15 px-2 py-1 text-xs font-semibold text-soul-teal active:scale-95"
+                        disabled={storeBusy}
+                        className="rounded-lg bg-soul-teal/15 px-2 py-1 text-xs font-semibold text-soul-teal active:scale-95 disabled:opacity-40"
                       >
                         Usar
                       </button>
@@ -421,7 +432,8 @@ function ProfilePage() {
                           const ok = await toggleEquip(item.key);
                           if (ok) toast.success(`${item.name} actualizado`, { icon: <GameIcon name={item.icon} className="h-5 w-5 text-soul-gold" /> });
                         }}
-                        className="rounded-lg bg-soul-gold/15 px-2 py-1 text-xs font-semibold text-soul-gold active:scale-95"
+                        disabled={storeBusy}
+                        className="rounded-lg bg-soul-gold/15 px-2 py-1 text-xs font-semibold text-soul-gold active:scale-95 disabled:opacity-40"
                       >
                         {inv.equipped ? "Quitar" : "Equipar"}
                       </button>

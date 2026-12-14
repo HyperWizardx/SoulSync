@@ -168,7 +168,12 @@ function MissionsPage() {
       new Promise((resolve) => setTimeout(resolve, bannerLeft)),
     ]);
     announcedAt.current = 0;
-    if (!res.ok) { closeMission(); return; }
+    if (!res.ok) {
+      // El error ya se mostró; lo escrito o respondido sigue aquí para reintentar sin repetir la misión.
+      toast("Tu misión no se perdió: toca «Reintentar» para sellarla.", { duration: 15000, action: { label: "Reintentar", onClick: () => void finishMission(m, extraNote, response) } });
+      closeMission();
+      return;
+    }
     if (res.repeated) {
       toast.success(`¡Buena práctica! Hoy ya ganaste la recompensa de «${m.title}». Mañana te espera otra.`, {
         icon: <GameIcon name={m.icon} className="h-5 w-5 text-soul-gold" />,
@@ -197,6 +202,8 @@ function MissionsPage() {
     // Con el progreso ya guardado, vuelve a la zona de origen para ver cómo creció.
     closeMission();
   };
+  // Cerrar una misión AR durante la celebración (ya dijo "¡Misión cumplida!") la registra igual.
+  const closeAR = (m: Mission, note: string) => { if (announcedAt.current) void finishMission(m, note); else closeMission(); };
   if (isLoading) return <MobileLayout><PageSkeleton variant="missions" /></MobileLayout>;
   if (loadError) return <MobileLayout><div className="px-4 pt-6"><ErrorState onRetry={retry} retrying={retrying} /></div></MobileLayout>;
 
@@ -311,12 +318,12 @@ function MissionsPage() {
     {active?.type === "gratitude" && <GratitudeMission title={active.title} hint={GRATITUDE_HINTS[active.id]} onComplete={(items) => finishMission(active, "Gratitud sellada", { kind: "gratitud", items })} onClose={closeMission} />}
     {active?.type === "quiz" && <QuizMission title={active.title} icon={active.icon} questions={quizFor(active.id)} onComplete={(s, t, choices) => finishMission(active, `Aciertos: ${s}/${t}`, { kind: "quiz", choices })} onClose={closeMission} />}
     {active?.type === "steps" && <StepsMission title={active.title} icon={active.icon} description={active.desc} steps={active.steps ?? []} source={active.source} onComplete={(done) => finishMission(active, undefined, { kind: "pasos", done })} onClose={closeMission} />}
-    {active?.type === "ar-aura" && <ARAuraMission zone={arZoneFor(active)} onAchieved={() => announce(active)} onComplete={() => finishMission(active, "Aura sincronizada")} onClose={closeMission} />}
-    {active?.type === "ar-energy" && <AREnergyMission zone={arZoneFor(active)} onAchieved={() => announce(active)} onComplete={() => finishMission(active, "Personaje cargado de energía")} onClose={closeMission} />}
-    {active?.type === "ar-focus" && <ARFocusMission zone={arZoneFor(active)} onAchieved={() => announce(active)} onComplete={() => finishMission(active, "Enfoque sostenido")} onClose={closeMission} />}
+    {active?.type === "ar-aura" && <ARAuraMission zone={arZoneFor(active)} onAchieved={() => announce(active)} onComplete={() => finishMission(active, "Aura sincronizada")} onClose={() => closeAR(active, "Aura sincronizada")} />}
+    {active?.type === "ar-energy" && <AREnergyMission zone={arZoneFor(active)} onAchieved={() => announce(active)} onComplete={() => finishMission(active, "Personaje cargado de energía")} onClose={() => closeAR(active, "Personaje cargado de energía")} />}
+    {active?.type === "ar-focus" && <ARFocusMission zone={arZoneFor(active)} onAchieved={() => announce(active)} onComplete={() => finishMission(active, "Enfoque sostenido")} onClose={() => closeAR(active, "Enfoque sostenido")} />}
     {active?.type === "meditation" && <MeditationMission title={active.title} guide={MEDITATION_GUIDES[active.id]} durationSec={active.durationSec || 120} onComplete={() => finishMission(active, "Meditación completada")} onClose={closeMission} />}
     {active?.type === "daily-challenge" && <DailyChallengeMission onComplete={(title) => finishMission(active, title, { kind: "reto", challenge: title })} onClose={closeMission} />}
-    {active?.type === "ar-walk" && <ARWalkMission zone={arZoneFor(active)} onAchieved={() => announce(active)} goal={active.id === "ar-walk-60" ? 60 : 30} onComplete={() => finishMission(active, "Caminata completada")} onClose={closeMission} />}
+    {active?.type === "ar-walk" && <ARWalkMission zone={arZoneFor(active)} onAchieved={() => announce(active)} goal={active.id === "ar-walk-60" ? 60 : 30} onComplete={() => finishMission(active, "Caminata completada")} onClose={() => closeAR(active, "Caminata completada")} />}
     </Suspense>
   </div></MobileLayout>;
 }

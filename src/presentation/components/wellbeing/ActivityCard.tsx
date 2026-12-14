@@ -4,17 +4,19 @@ import { useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { useActivity } from "@/presentation/hooks/useActivity";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 import { INTENSITY_HINT, WHO_STRENGTH_DAYS, WHO_WEEKLY_MINUTES, type Intensity } from "@/domain/wellbeing/activity";
 
 const MINUTES = [10, 15, 20, 30, 45, 60];
 
 export function ActivityCard() {
-  const { data, isLoading, log } = useActivity();
+  const { data, isLoading, isError, refetch, isFetching, log } = useActivity();
   const [open, setOpen] = useState(false);
   const [minutes, setMinutes] = useState(20);
   const [intensity, setIntensity] = useState<Intensity>("moderada");
   const [strength, setStrength] = useState(false);
 
+  if (isError && !data) return <ErrorState onRetry={() => void refetch()} retrying={isFetching} />;
   if (isLoading || !data) return <div className="h-28 animate-pulse rounded-2xl bg-card" aria-busy="true" />;
   const w = data.week;
   const left = Math.max(0, WHO_WEEKLY_MINUTES - w.equivalentMinutes);

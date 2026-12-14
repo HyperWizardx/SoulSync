@@ -135,7 +135,7 @@ export const STORE_ITEMS: StoreItem[] = [
   {
     key: "corona_empatia",
     name: "Corona de Empatía",
-    desc: "+8 Empatía equipada",
+    desc: "+3 Empatía por misión social",
     detail: "Objeto permanente. Mientras esté equipada suma empatía en cada misión social.",
     price: 15,
     currency: "gems",

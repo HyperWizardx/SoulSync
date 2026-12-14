@@ -1,9 +1,12 @@
 import { useWeeklyStats } from "@/presentation/hooks/useUserStore";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 
 const DAY_LABELS = ["D", "L", "M", "X", "J", "V", "S"];
 
 export function WeeklyChart() {
-  const { data, isLoading } = useWeeklyStats();
+  const { data, isLoading, isError, refetch, isFetching } = useWeeklyStats();
+
+  if (isError && !data) return <ErrorState onRetry={() => void refetch()} retrying={isFetching} />;
 
   if (isLoading || !data) {
     return (

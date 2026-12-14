@@ -47,7 +47,6 @@ export const GUILD_EMBLEMS = [
   { key: 'buho', label: 'Búho', icon: 'owl' },
   { key: 'ciervo', label: 'Ciervo', icon: 'stag-head' },
 ] as const;
-export type GuildEmblem = (typeof GUILD_EMBLEMS)[number]['key'];
 export const emblemIcon = (key: string) => GUILD_EMBLEMS.find((e) => e.key === key)?.icon ?? 'flying-flag';
 
 export interface WeeklyChallenge {

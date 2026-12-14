@@ -1,15 +1,11 @@
 // Visor compartido por Inicio, Perfil y misiones; el 3D se carga solo en el navegador.
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { SceneBoundary } from "@/presentation/components/common/SceneBoundary";
 import { getArchetypeStyle } from "@/domain/identity/archetype";
 import type { ZoneKey } from "@/domain/world/dioramas";
 const ArchetypeScene = lazy(() => import("@/presentation/components/avatars/ArchetypeScene"));
 
-class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
-}
 
 interface Props {
   size?: number;

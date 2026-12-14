@@ -2,18 +2,21 @@
 // y cómo le va al recomendador en los últimos 30 días (recomendaciones mostradas y aceptadas).
 import { useModelsReport } from "@/presentation/hooks/useAdmin";
 import { StatTile } from "@/presentation/components/admin/DashboardCharts";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 
 const KIND_LABEL: Record<string, string> = { brujula: "Brújula", recomendador: "Recomendador" };
 const CATEGORY_LABEL: Record<string, string> = { autocuidado: "Autocuidado", reflexion: "Reflexión", movimiento: "Movimiento", social: "Social", cognitivo: "Cognitivo", ar: "AR" };
 
 export function ModelsPanel({ enabled }: { enabled: boolean }) {
-  const { data, isLoading } = useModelsReport(enabled);
+  const { data, isLoading, isError, refetch, isFetching } = useModelsReport(enabled);
   if (!enabled) return null;
   return (
     <section className="mb-5 rounded-2xl border border-border bg-card p-4">
       <h2 className="font-semibold text-foreground">Modelos de IA</h2>
       <p className="mb-3 text-xs text-muted-foreground">Versiones registradas y desempeño del recomendador propio (últimos 30 días, participantes con consentimiento).</p>
-      {isLoading || !data ? (
+      {isError && !data ? (
+        <ErrorState message="No se pudo cargar el informe de modelos." onRetry={() => void refetch()} retrying={isFetching} />
+      ) : isLoading || !data ? (
         <div className="h-24 animate-pulse rounded-xl bg-secondary/40" />
       ) : (
         <>

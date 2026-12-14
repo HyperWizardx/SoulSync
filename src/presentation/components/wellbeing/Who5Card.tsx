@@ -9,7 +9,7 @@ interface Props {
   lastScale: { raw: number; answeredAt: string } | null;
   today: string;
   pending: boolean;
-  onSubmit: (answers: number[]) => void;
+  onSubmit: (answers: number[]) => Promise<unknown>;
 }
 
 export function Who5Card({ lastScale, today, pending, onSubmit }: Props) {
@@ -58,13 +58,9 @@ export function Who5Card({ lastScale, today, pending, onSubmit }: Props) {
 
   const answer = (value: number) => {
     const next = [...answers, value];
-    if (next.length === WHO5_ITEMS.length) {
-      onSubmit(next);
-      setStarted(false);
-      setAnswers([]);
-    } else {
-      setAnswers(next);
-    }
+    if (next.length < WHO5_ITEMS.length) { setAnswers(next); return; }
+    // Se borran solo si se guardaron; si falla (ya se avisó), la última pregunta sigue a mano para reintentar.
+    onSubmit(next).then(() => { setStarted(false); setAnswers([]); }, () => {});
   };
 
   return (

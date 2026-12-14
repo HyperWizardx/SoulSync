@@ -14,4 +14,4 @@
 
 - [x] Neutralizar fórmulas en CSV y comprobar la redirección ya protegida.
 - [x] Restringir escritos según consentimiento actual, versiones de modelos y calendario; verificar permisos.
-- [ ] Invitaciones impredecibles de gremios: pendiente de autorización para cambiar el formato de seis caracteres.
+- [x] Invitaciones impredecibles de gremios: códigos de 16 caracteres con azar criptográfico (migración 0014, autorizado por el equipo; los códigos de 6 letras anteriores dejan de servir).

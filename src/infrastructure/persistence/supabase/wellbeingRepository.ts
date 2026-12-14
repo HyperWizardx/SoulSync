@@ -22,7 +22,7 @@ import { RISK_COPY } from "@/domain/wellbeing/copy";
 import { TREND_COPY } from "@/domain/wellbeing/trend";
 import type { WorldState } from "@/domain/world/world";
 import { computeAura, type AuraState } from "@/domain/gamification/aura";
-import { dayOf, isoDay } from "@/domain/gamification/progression";
+import { dayOf, effectiveStreak, isoDay } from "@/domain/gamification/progression";
 import { SELFCARE_CATEGORIES, daysBetween } from "@/domain/wellbeing/features";
 
 export type ConsentState = {
@@ -111,7 +111,6 @@ export async function addTimelineEvent(
 export async function loadWellbeing(supabase: Db, userId: string): Promise<WellbeingPayload> {
   const today = todayISO();
   const since = isoDay(Date.now(), -13);
-  const sinceTelemetry = new Date(Date.now() - 13 * 86_400_000).toISOString();
 
   const [consentRes, checkinRes, profileRes, missionRes, scaleRes, taskRes, timelineRes] =
     await Promise.all([
@@ -138,7 +137,7 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
         .from("mission_completions")
         .select("completed_date, category")
         .eq("user_id", userId)
-        .gte("completed_at", sinceTelemetry),
+        .gte("completed_date", since),
       supabase
         .from("wellbeing_scales")
         .select("scale_code, raw_score, max_score, answered_at")
@@ -200,8 +199,9 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
       .filter((m) => in7(m.completed_date as string) && SELFCARE_CATEGORIES.has(String(m.category ?? "")))
       .map((m) => m.completed_date as string),
   );
+  const streak = effectiveStreak(profileRes.data?.streak ?? 0, profileRes.data?.last_mission_date ?? null, Date.now());
   const aura = computeAura(
-    { checkinDays: checkinDays.size, selfcareDays: selfcareDays.size, streak: profileRes.data?.streak ?? 0 },
+    { checkinDays: checkinDays.size, selfcareDays: selfcareDays.size, streak },
     new Set([...checkinDays, ...selfcareDays]).size,
   );
 
@@ -294,7 +294,7 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
 
   const tasksToday = missionsByDate[today] ?? 0;
   const tasksLast7 = Object.entries(missionsByDate).reduce((sum, [date, count]) => {
-    const diff = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86_400_000;
+    const diff = daysBetween(date, today);
     return diff >= 0 && diff < 7 ? sum + count : sum;
   }, 0);
 
@@ -317,7 +317,7 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
     tasksToday,
     dailyGoal,
     tasksLast7,
-    streak: profileRes.data?.streak ?? 0,
+    streak,
     level: profileRes.data?.level ?? 1,
     checkinToday: Boolean(todayCheckin),
     wellbeingIndex7: featureSet.wellbeingIndex7,

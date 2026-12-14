@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuthSession } from "@/presentation/components/layout/AuthSessionProvider";
 import { withTimeout } from "@/presentation/components/common/QueryStatus";
+import { downloadText } from "@/shared/download";
 import {
   exportDataset,
   getAdminAccess,
@@ -63,13 +64,7 @@ export function useExportDataset() {
   const fn = useServerFn(exportDataset);
   return async (dataset: DatasetKey) => {
     const result = await fn({ data: { dataset } });
-    const blob = new Blob([result.csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = result.filename;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText(result.csv, result.filename, "text/csv;charset=utf-8");
     return result;
   };
 }

@@ -1,18 +1,14 @@
 // Contenedor del diorama 3D de una zona: carga la escena solo en el navegador, muestra un
 // respaldo con el ícono de la zona si falla y atenúa las zonas bloqueadas.
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { SceneBoundary } from "@/presentation/components/common/SceneBoundary";
 import { Lock } from "lucide-react";
 import type { ZoneKey } from "@/domain/world/dioramas";
 import type { WorldSeason } from "@/domain/world/world";
 
 const WorldDioramaScene = lazy(() => import("@/presentation/components/world/WorldDioramaScene"));
 
-class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
-}
 
 interface Props {
   zone: ZoneKey;

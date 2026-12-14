@@ -33,9 +33,12 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
+    // Último usuario visto: si cambia (cierre de sesión, vencimiento, otra cuenta) se borra la caché.
+    let lastUserId: string | null | undefined;
 
     supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
+      lastUserId ??= data.session?.user.id ?? null;
       setState({ session: data.session, hasSession: !!data.session, isCheckingSession: false });
     });
 
@@ -44,7 +47,11 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
       setState({ session, hasSession: !!session, isCheckingSession: false });
       // Antes vivía en <AuthSync /> en __root.tsx; se absorbe aquí para que
       // solo haya una suscripción a onAuthStateChange en toda la app.
-      qc.invalidateQueries();
+      const userId = session?.user.id ?? null;
+      // En un equipo compartido, el siguiente estudiante no debe ver ni por un instante los datos del anterior.
+      if (lastUserId !== undefined && userId !== lastUserId) qc.clear();
+      else qc.invalidateQueries();
+      lastUserId = userId;
     });
 
     return () => {

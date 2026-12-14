@@ -11,7 +11,7 @@ import { CONSENT_VERSION } from '@/domain/wellbeing/types';
 import { consentState, consentedUserIds, daysAgoISO, requireRole, todayISO } from './access';
 import type { CheckinRecord, PredictionInput, ScaleRecord, TaskCategory, TaskStatus, FactorExplanation } from '@/domain/wellbeing/types';
 import { WHO5_CODE } from '@/domain/wellbeing/who5';
-import { dayOf } from '@/domain/gamification/progression';
+import { dayOf, daysBetween, effectiveStreak } from '@/domain/gamification/progression';
 import { buildAlerts } from '@/domain/research/alerts';
 import { aggregatePopulation, participantCode, toCsv, type StudentRow } from '@/domain/research/aggregate';
 import { DATASET_COLUMNS, type AdminDeps, type StudentDetail, type DatasetKey } from '@/domain/research/ports';
@@ -56,7 +56,7 @@ async function loadStudentRows(deps: AdminDeps, withEmails: boolean): Promise<St
 async function loadStudentData(deps: AdminDeps, withEmails: boolean) {
   const today = todayISO(deps);
   const [snapshot, ctx, compass] = await Promise.all([
-    deps.repository.loadStudents(withEmails, daysAgoISO(deps, 27), new Date(deps.now().getTime() - 13 * 86_400_000).toISOString()),
+    deps.repository.loadStudents(withEmails, daysAgoISO(deps, 27), daysAgoISO(deps, 13), daysAgoISO(deps, 30)),
     deps.repository.loadDecisionContext(daysAgoISO(deps, 29)),
     deps.repository.loadActiveCompass(),
   ]);
@@ -100,10 +100,8 @@ async function loadStudentData(deps: AdminDeps, withEmails: boolean) {
     const missionsByDate: Record<string, number> = {};
     for (const m of userMissions) missionsByDate[m.completed_date] = (missionsByDate[m.completed_date] ?? 0) + 1;
 
-    const within14 = (d: string) =>
-      (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${d}T00:00:00Z`)) / 86_400_000 < 14;
-    const within7 = (d: string) =>
-      (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${d}T00:00:00Z`)) / 86_400_000 < 7;
+    const within14 = (d: string) => daysBetween(d, today) < 14;
+    const within7 = (d: string) => daysBetween(d, today) < 7;
     const missions7 = userMissions.filter((m) => within7(m.completed_date)).length;
     const checkins14 = userCheckins.filter((c) => within14(c.date)).length;
     const skipped7 = userTasks.filter((t) => t.status === "skipped" && within7(t.occurred_date)).length;
@@ -115,7 +113,7 @@ async function loadStudentData(deps: AdminDeps, withEmails: boolean) {
       name: (p.name as string) ?? "Héroe",
       email: withEmails ? (emails.get(p.user_id) ?? null) : null,
       level: (p.level as number) ?? 1,
-      streak: (p.streak as number) ?? 0,
+      streak: effectiveStreak(p.streak as number | null, (p.last_mission_date as string | null) ?? null, deps.now().getTime()),
       archetype: (p.archetype as number | null) ?? null,
       consent,
       checkins14,

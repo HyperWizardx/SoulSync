@@ -7,7 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { buildAchievementContext } from "@/infrastructure/persistence/supabase/gamificationRepository";
-import { isEffectActive, isoDay } from "@/domain/gamification/progression";
+import { effectiveStreak, isEffectActive, isoDay } from "@/domain/gamification/progression";
 import { gameWriter } from "@/infrastructure/persistence/supabase/gameWriter";
 
 export type ProgressPayload = {
@@ -115,7 +115,7 @@ export const getProgress = createServerFn({ method: "GET" })
         xp: profile.xp,
         coins: profile.coins,
         gems: profile.gems,
-        streak: profile.streak,
+        streak: effectiveStreak(profile.streak, profile.last_mission_date, Date.now()),
         last_mission_date: profile.last_mission_date,
         onboarded: profile.onboarded ?? false,
         daily_goal: profile.daily_goal ?? 3,

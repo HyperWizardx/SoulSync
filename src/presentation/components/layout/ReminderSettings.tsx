@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CalendarPlus, BellRing } from "lucide-react";
 import { toast } from "sonner";
+import { downloadText } from "@/shared/download";
 import { PrefSwitch } from "@/presentation/components/layout/PrefSwitch";
 import { useDevicePrefs } from "@/presentation/hooks/useDevicePrefs";
 import { notificationsSupported } from "@/presentation/hooks/useDailyReminder";
@@ -35,12 +36,7 @@ export function ReminderSettings({ archetype }: { archetype: number | null }) {
       url: `${window.location.origin}/dashboard`,
       body: reminderMessage(archetype, 0).body,
     });
-    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "soulsync-recordatorio.ics";
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText(ics, "soulsync-recordatorio.ics", "text/calendar;charset=utf-8");
     toast.success("Ábrelo para añadirlo a tu calendario.");
   };
 
