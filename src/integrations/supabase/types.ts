@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -24,6 +24,7 @@ export type Database = {
           label: string
           start_date: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -44,6 +45,37 @@ export type Database = {
         }
         Relationships: []
       }
+      achievements: {
+        Row: {
+          code: string
+          id: string
+          reward_coins: number
+          reward_gems: number
+          reward_xp: number
+          unlocked_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          id?: string
+          reward_coins?: number
+          reward_gems?: number
+          reward_xp?: number
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          id?: string
+          reward_coins?: number
+          reward_gems?: number
+          reward_xp?: number
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       activity_logs: {
         Row: {
           activity_date: string
@@ -54,6 +86,7 @@ export type Database = {
           strength: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_date: string
           created_at?: string
@@ -74,6 +107,31 @@ export type Database = {
         }
         Relationships: []
       }
+      follow_ups: {
+        Row: {
+          created_at: string
+          id: string
+          note: string
+          psychologist_id: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string
+          psychologist_id?: string
+          student_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string
+          psychologist_id?: string
+          student_id?: string
+        }
+        Relationships: []
+      }
       guild_chest_claims: {
         Row: {
           claimed_at: string
@@ -83,6 +141,7 @@ export type Database = {
           user_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string
           coins?: number
@@ -99,7 +158,15 @@ export type Database = {
           user_id?: string
           week_start?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "guild_chest_claims_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       guild_members: {
         Row: {
@@ -107,6 +174,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           guild_id: string
           joined_at?: string
@@ -117,7 +185,15 @@ export type Database = {
           joined_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "guild_members_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       guilds: {
         Row: {
@@ -128,6 +204,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -146,60 +223,6 @@ export type Database = {
         }
         Relationships: []
       }
-      achievements: {
-        Row: {
-          code: string
-          id: string
-          reward_coins: number
-          reward_gems: number
-          reward_xp: number
-          unlocked_at: string
-          user_id: string
-        }
-        Insert: {
-          code: string
-          id?: string
-          reward_coins?: number
-          reward_gems?: number
-          reward_xp?: number
-          unlocked_at?: string
-          user_id: string
-        }
-        Update: {
-          code?: string
-          id?: string
-          reward_coins?: number
-          reward_gems?: number
-          reward_xp?: number
-          unlocked_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      follow_ups: {
-        Row: {
-          created_at: string
-          id: string
-          note: string
-          psychologist_id: string
-          student_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          note?: string
-          psychologist_id?: string
-          student_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          note?: string
-          psychologist_id?: string
-          student_id?: string
-        }
-        Relationships: []
-      }
       inventory: {
         Row: {
           acquired_at: string
@@ -211,6 +234,7 @@ export type Database = {
           quantity: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acquired_at?: string
           equipped?: boolean
@@ -244,6 +268,7 @@ export type Database = {
           user_id: string
           uses_left: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           effect: string
@@ -266,6 +291,43 @@ export type Database = {
         }
         Relationships: []
       }
+      mission_completions: {
+        Row: {
+          category: string
+          completed_at: string
+          completed_date: string
+          id: string
+          is_ar: boolean
+          mission_id: string
+          title: string
+          user_id: string
+          xp_earned: number
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          completed_at?: string
+          completed_date?: string
+          id?: string
+          is_ar?: boolean
+          mission_id: string
+          title: string
+          user_id: string
+          xp_earned?: number
+        }
+        Update: {
+          category?: string
+          completed_at?: string
+          completed_date?: string
+          id?: string
+          is_ar?: boolean
+          mission_id?: string
+          title?: string
+          user_id?: string
+          xp_earned?: number
+        }
+        Relationships: []
+      }
       mission_feedback: {
         Row: {
           category: string
@@ -276,6 +338,7 @@ export type Database = {
           mission_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -305,10 +368,11 @@ export type Database = {
           kind: string
           mission_id: string
           mission_title: string
-          payload: Json
+          payload: NonNullable<Json>
           shared_writing: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           completed_date: string
@@ -317,7 +381,7 @@ export type Database = {
           kind: string
           mission_id: string
           mission_title: string
-          payload?: Json
+          payload?: NonNullable<Json>
           shared_writing?: boolean
           user_id?: string
         }
@@ -329,7 +393,7 @@ export type Database = {
           kind?: string
           mission_id?: string
           mission_title?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           shared_writing?: boolean
           user_id?: string
         }
@@ -341,17 +405,18 @@ export type Database = {
           created_at: string
           description: string
           kind: string
-          metrics: Json
-          params: Json
+          metrics: NonNullable<Json>
+          params: NonNullable<Json>
           version: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
           description: string
           kind: string
-          metrics?: Json
-          params?: Json
+          metrics?: NonNullable<Json>
+          params?: NonNullable<Json>
           version: string
         }
         Update: {
@@ -359,8 +424,8 @@ export type Database = {
           created_at?: string
           description?: string
           kind?: string
-          metrics?: Json
-          params?: Json
+          metrics?: NonNullable<Json>
+          params?: NonNullable<Json>
           version?: string
         }
         Relationships: []
@@ -373,6 +438,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           age_band?: string
           gender?: string
@@ -386,42 +452,6 @@ export type Database = {
           semester_band?: string
           updated_at?: string
           user_id?: string
-        }
-        Relationships: []
-      }
-      mission_completions: {
-        Row: {
-          category: string
-          completed_at: string
-          completed_date: string
-          id: string
-          is_ar: boolean
-          mission_id: string
-          title: string
-          user_id: string
-          xp_earned: number
-        }
-        Insert: {
-          category?: string
-          completed_at?: string
-          completed_date?: string
-          id?: string
-          is_ar?: boolean
-          mission_id: string
-          title: string
-          user_id: string
-          xp_earned?: number
-        }
-        Update: {
-          category?: string
-          completed_at?: string
-          completed_date?: string
-          id?: string
-          is_ar?: boolean
-          mission_id?: string
-          title?: string
-          user_id?: string
-          xp_earned?: number
         }
         Relationships: []
       }
@@ -444,6 +474,7 @@ export type Database = {
           user_id: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           archetype?: number | null
           avatar?: number
@@ -495,6 +526,7 @@ export type Database = {
           taken_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           id?: string
@@ -528,21 +560,22 @@ export type Database = {
           created_at: string
           id: string
           revoked_at: string | null
+          share_writing: boolean
           updated_at: string
           user_id: string
           wearables_opt_in: boolean
-          share_writing: boolean
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           consent_version: string
           created_at?: string
           id?: string
           revoked_at?: string | null
+          share_writing?: boolean
           updated_at?: string
           user_id: string
           wearables_opt_in?: boolean
-          share_writing?: boolean
         }
         Update: {
           accepted_at?: string
@@ -550,10 +583,10 @@ export type Database = {
           created_at?: string
           id?: string
           revoked_at?: string | null
+          share_writing?: boolean
           updated_at?: string
           user_id?: string
           wearables_opt_in?: boolean
-          share_writing?: boolean
         }
         Relationships: []
       }
@@ -571,6 +604,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -606,17 +640,18 @@ export type Database = {
           id: string
           kind: string
           occurred_at: string
-          payload: Json
+          payload: NonNullable<Json>
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detail?: string | null
           id?: string
           kind: string
           occurred_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           title: string
           user_id: string
         }
@@ -626,7 +661,7 @@ export type Database = {
           id?: string
           kind?: string
           occurred_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           title?: string
           user_id?: string
         }
@@ -643,6 +678,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           autoconocimiento?: number
           conexion_social?: number
@@ -672,6 +708,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -695,6 +732,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bienestar?: number
           claridad?: number
@@ -729,6 +767,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           checkin_date?: string
           checkin_local_hour?: number | null
@@ -765,9 +804,9 @@ export type Database = {
         Row: {
           consent_version: string
           coverage: number
-          explanation: Json
+          explanation: NonNullable<Json>
           feature_version: string
-          features: Json
+          features: NonNullable<Json>
           generated_at: string
           id: string
           model_version: string
@@ -777,12 +816,13 @@ export type Database = {
           trend_delta: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_version: string
           coverage?: number
-          explanation?: Json
+          explanation?: NonNullable<Json>
           feature_version: string
-          features?: Json
+          features?: NonNullable<Json>
           generated_at?: string
           id?: string
           model_version: string
@@ -795,9 +835,9 @@ export type Database = {
         Update: {
           consent_version?: string
           coverage?: number
-          explanation?: Json
+          explanation?: NonNullable<Json>
           feature_version?: string
-          features?: Json
+          features?: NonNullable<Json>
           generated_at?: string
           id?: string
           model_version?: string
@@ -819,6 +859,7 @@ export type Database = {
           scale_code: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           answered_at?: string
           created_at?: string
@@ -851,6 +892,7 @@ export type Database = {
           vitality: number
           zones_unlocked: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           harmony?: number
@@ -880,6 +922,35 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_compass: { Args: { _version: string }; Returns: undefined }
+      claim_guild_chest: {
+        Args: { _week_start: string }
+        Returns: {
+          reward_coins: number
+          reward_gems: number
+        }[]
+      }
+      create_guild: {
+        Args: { _emblem: string; _name: string }
+        Returns: string
+      }
+      guild_roster: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          archetype: number
+          joined_at: string
+          level: number
+          name: string
+          user_id: string
+        }[]
+      }
+      guild_week_progress: {
+        Args: { _categories: string[]; _since: string }
+        Returns: {
+          contributors: number
+          total: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -888,26 +959,17 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
-      my_guild_id: { Args: Record<PropertyKey, never>; Returns: string }
-      create_guild: { Args: { _name: string; _emblem: string }; Returns: string }
       join_guild: { Args: { _code: string }; Returns: string }
       leave_guild: { Args: Record<PropertyKey, never>; Returns: undefined }
-      guild_roster: {
-        Args: Record<PropertyKey, never>
-        Returns: { user_id: string; name: string; archetype: number | null; level: number; joined_at: string }[]
-      }
+      my_guild_id: { Args: Record<PropertyKey, never>; Returns: string }
       save_compass_version: {
-        Args: { _version: string; _description: string; _params: Json; _metrics: Json }
+        Args: {
+          _description: string
+          _metrics: Json
+          _params: Json
+          _version: string
+        }
         Returns: undefined
-      }
-      activate_compass: { Args: { _version: string }; Returns: undefined }
-      claim_guild_chest: {
-        Args: { _week_start: string }
-        Returns: { reward_coins: number; reward_gems: number }[]
-      }
-      guild_week_progress: {
-        Args: { _since: string; _categories: string[] }
-        Returns: { total: number; contributors: number }[]
       }
     }
     Enums: {
