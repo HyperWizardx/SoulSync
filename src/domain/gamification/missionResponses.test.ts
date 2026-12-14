@@ -1,12 +1,29 @@
 // Pruebas de las respuestas de misiones que ve el equipo de psicología.
 import { describe, expect, it } from "vitest";
 import { getMissionById } from "./missionsData";
-import { buildStoredResponse, responseSummary } from "./missionResponses";
+import { buildStoredResponse, canPsychologyReadResponse, responseSummary } from "./missionResponses";
 import { quizFor } from "./quizzes";
 
 const m = (id: string) => getMissionById(id)!;
 
 describe("respuestas de misiones", () => {
+  it.each(['texto', 'gratitud'])("retirar el permiso oculta también %s compartido previamente", (kind) => {
+    expect(canPsychologyReadResponse(kind, true, { active: true, shareWriting: false })).toBe(false);
+    expect(canPsychologyReadResponse(kind, true, { active: true, shareWriting: true })).toBe(true);
+    expect(canPsychologyReadResponse(kind, false, { active: true, shareWriting: true })).toBe(false);
+  });
+
+  it("sin consentimiento vigente no expone respuestas clínicas", () => {
+    for (const kind of ['texto', 'gratitud', 'quiz', 'pasos', 'reto']) {
+      expect(canPsychologyReadResponse(kind, true, { active: false, shareWriting: true })).toBe(false);
+    }
+  });
+
+  it("mantiene las respuestas estructuradas con consentimiento vigente sin compartir escritos", () => {
+    expect(canPsychologyReadResponse('quiz', false, { active: true, shareWriting: false })).toBe(true);
+    expect(canPsychologyReadResponse('desconocido', true, { active: true, shareWriting: true })).toBe(false);
+  });
+
   it("el quiz guarda preguntas y opciones del catálogo y calcula los aciertos en el servidor", () => {
     const bank = quizFor("quiz-move");
     const r = buildStoredResponse(m("quiz-move"), { kind: "quiz", choices: [1, 0, 0, 99] }, false);

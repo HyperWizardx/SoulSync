@@ -92,6 +92,13 @@
       "when": 1794923732226,
       "tag": "0012_day_claims_and_wellbeing_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797257981291,
+      "tag": "0013_restrict_selected_research_reads",
+      "breakpoints": true
     }
   ]
 }

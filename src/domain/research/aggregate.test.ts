@@ -63,6 +63,16 @@ describe("aggregatePopulation", () => {
 });
 
 describe("toCsv", () => {
+  it.each(["=1+1", "+SUM(A1)", "-1+1", "@SUM(A1)", " \t=1+1", "\r=1+1", "\n@SUM(A1)"])("neutraliza el texto de fórmula %j", (value) => {
+    const csv = toCsv(["cell"], [[value]]);
+    const cell = csv.slice("cell\n".length);
+    expect(cell.startsWith("'") || cell.startsWith('"\'')).toBe(true);
+  });
+
+  it("protege encabezados y conserva valores numéricos", () => {
+    expect(toCsv(["=1+1", "normal"], [[-3, "texto"], [null, 2]])).toBe("'=1+1,normal\n-3,texto\n,2");
+  });
+
   it("escapa comas y comillas", () => {
     const csv = toCsv(["a", "b"], [["x,y", 'di"jo'], [null, 3]]);
     expect(csv.split("\n")[1]).toBe('"x,y","di""jo"');

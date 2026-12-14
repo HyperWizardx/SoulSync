@@ -100,7 +100,7 @@ export async function addTimelineEvent(
     kind: entry.kind,
     title: entry.title,
     detail: entry.detail ?? null,
-    payload: (entry.payload ?? {}) as unknown as Json,
+    payload: (entry.payload ?? {}) as unknown as NonNullable<Json>,
   });
 }
 
@@ -276,7 +276,8 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
   const [{ data: prevPreds }, { data: calendar }, model] = await Promise.all([
     supabase.from("wellbeing_predictions").select("risk_level, score, generated_at").eq("user_id", userId)
       .order("generated_at", { ascending: false }).limit(5),
-    supabase.from("academic_calendar").select("start_date, end_date"),
+    // Solo el servidor consulta las fechas para la inferencia; no expone autores ni etiquetas.
+    (await gameWriter(supabase)).from("academic_calendar").select("start_date, end_date"),
     // Brújula activa: la entrenada si el equipo de investigación activó una; si no, la experta.
     loadActiveModel(supabase),
   ]);
@@ -367,8 +368,8 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
         coverage: prediction.coverage,
         trend: prediction.trend,
         trend_delta: prediction.trendDelta,
-        features: serializeFeatures(featureSet) as unknown as Json,
-        explanation: prediction.explanation as unknown as Json,
+        features: serializeFeatures(featureSet) as unknown as NonNullable<Json>,
+        explanation: prediction.explanation as unknown as NonNullable<Json>,
         consent_version: CONSENT_VERSION,
         generated_at: prediction.generatedAt,
       });

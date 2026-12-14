@@ -108,11 +108,13 @@ export function aggregatePopulation(rows: StudentRow[], today: string): Populati
   };
 }
 
-/** Serializa filas a CSV con comillas seguras. Función pura. */
+/** Serializa CSV sin permitir fórmulas en textos aportados por participantes. */
 export function toCsv(headers: string[], rows: (string | number | null)[][]): string {
   const escape = (v: string | number | null) => {
-    const s = v === null || v === undefined ? "" : String(v);
-    return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    const raw = v === null || v === undefined ? "" : String(v);
+    // El prefijo se aplica a texto, no a números negativos legítimos.
+    const s = typeof v === "string" && /^[\s\u0000-\u001f\u007f]*[=+@-]/.test(raw) ? `'${raw}` : raw;
+    return /[",\r\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  return [headers.join(","), ...rows.map((r) => r.map(escape).join(","))].join("\n");
+  return [headers.map(escape).join(","), ...rows.map((r) => r.map(escape).join(","))].join("\n");
 }

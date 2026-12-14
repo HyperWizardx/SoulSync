@@ -4,7 +4,8 @@ import type { Database } from '@/integrations/supabase/types';
 import { DATASET_COLUMNS, type AdminRepository } from '@/domain/research/ports';
 import type { CheckinRecord } from '@/domain/wellbeing/types';
 import { activateCompassVersion, fetchAll, loadActiveCompassParams, saveCompassVersion } from './modelRegistry';
-import { toResponseRecords } from '@/domain/gamification/missionResponses';
+import { canPsychologyReadResponse, toResponseRecords } from '@/domain/gamification/missionResponses';
+import { responseConsent } from './missionResponseRepository';
 
 // El cliente privilegiado se suministra desde el handler y solo se solicita tras comprobar el rol.
 // `reader` lee los datos de estudiantes de listas, métricas, entrenamiento y exportación: la sesión del
@@ -70,6 +71,8 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
       return { profiles, consents, checkins, missions, tasks, scales: scales.map((s) => ({ ...s, raw_score: Number(s.raw_score), max_score: Number(s.max_score), answered_at: String(s.answered_at) })), emails };
     },
     async loadDetail(uid, since30) {
+    // Defensa adicional a RLS: el permiso actual, no el de la fecha de la misión.
+    const consent = await responseConsent(supabase, uid);
     const [checkinRes, predRes, missionRes, taskRes, timelineRes, scaleRes, worldRes, statRes, attrRes, responseRes] =
       await Promise.all([
         supabase.from("wellbeing_checkins").select("checkin_date, mood, stress, energy, social, sleep_hours, checkin_local_hour, response_seconds").eq("user_id", uid).gte("checkin_date", since30).order("checkin_date", { ascending: true }),
@@ -138,7 +141,10 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
         : null,
       stats: statRes.data ?? null,
       attributes: Object.keys(attrs).length ? (attrs as Record<string, number>) : null,
-      responses: toResponseRecords(responseRes.data ?? []),
+      responses: toResponseRecords((responseRes.data ?? []).filter((r) => {
+        const kind = r.payload && typeof r.payload === 'object' && !Array.isArray(r.payload) ? r.payload['kind'] : null;
+        return canPsychologyReadResponse(kind, r.shared_writing, consent);
+      })),
     };
   },
 

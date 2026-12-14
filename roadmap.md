@@ -9,3 +9,9 @@
 - [x] Unificar el personaje de Inicio y Perfil y eliminar el astronauta.
 - [x] Diferenciar personajes 3D por arquetipo, con movimiento y acompañamiento durante misiones AR.
 - [ ] Verificar selección, controles y presentación en móvil y escritorio.
+
+# Hallazgos de seguridad seleccionados
+
+- [x] Neutralizar fórmulas en CSV y comprobar la redirección ya protegida.
+- [x] Restringir escritos según consentimiento actual, versiones de modelos y calendario; verificar permisos.
+- [ ] Invitaciones impredecibles de gremios: pendiente de autorización para cambiar el formato de seis caracteres.
