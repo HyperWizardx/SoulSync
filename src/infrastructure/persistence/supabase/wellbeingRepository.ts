@@ -214,30 +214,6 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
     return { consent, todayCheckin, checkins, prediction: null, world: null, timeline, aura, lastScale };
   }
 
-  // Hito en la historia cuando el aura sube de nivel respecto al último registrado.
-  if (aura.level > 0) {
-    const { data: lastAura } = await supabase
-      .from("timeline_events")
-      .select("payload")
-      .eq("user_id", userId)
-      .eq("kind", "milestone")
-      .like("title", "Aura%")
-      .order("occurred_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const prevLevel = Number((lastAura?.payload as { auraLevel?: number } | null)?.auraLevel ?? 0);
-    if (aura.level > prevLevel) {
-      const title = `Aura ${aura.name}`;
-      await addTimelineEvent(supabase, userId, {
-        kind: "milestone",
-        title,
-        detail: aura.message,
-        payload: { auraLevel: aura.level },
-      });
-      timeline.unshift({ id: `local-aura-${aura.level}`, kind: "milestone", title, detail: aura.message, occurredAt: new Date().toISOString() });
-    }
-  }
-
   const missionsByDate: Record<string, number> = {};
   for (const m of missionRes.data ?? []) {
     const d = m.completed_date as string;
@@ -272,15 +248,35 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
   };
 
   const featureSet = extractFeatures(input);
-  // Contexto de decisión: niveles previos (histéresis) y calendario académico.
-  const [{ data: prevPreds }, { data: calendar }, model] = await Promise.all([
-    supabase.from("wellbeing_predictions").select("risk_level, score, generated_at").eq("user_id", userId)
+  // Una sola tanda de consultas (cada viaje a la base cuenta en el móvil): contexto de decisión
+  // (niveles previos para la histéresis, calendario académico, brújula activa), bonus de objetos y último hito de aura.
+  const [{ data: prevPreds }, { data: calendar }, model, { data: effectRows }, { data: lastAura }] = await Promise.all([
+    supabase.from("wellbeing_predictions").select("risk_level, score, trend, generated_at").eq("user_id", userId)
       .order("generated_at", { ascending: false }).limit(5),
     // Solo el servidor consulta las fechas para la inferencia; no expone autores ni etiquetas.
     (await gameWriter(supabase)).from("academic_calendar").select("start_date, end_date"),
     // Brújula activa: la entrenada si el equipo de investigación activó una; si no, la experta.
     loadActiveModel(supabase),
+    // Bonus activos de objetos de la tienda (afectan el Mundo de forma real).
+    supabase.from("item_effects").select("effect, magnitude, uses_left, expires_at").eq("user_id", userId),
+    aura.level > 0
+      ? supabase.from("timeline_events").select("payload").eq("user_id", userId).eq("kind", "milestone")
+        .like("title", "Aura%").order("occurred_at", { ascending: false }).limit(1).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
+
+  // Hito en la historia cuando el aura sube de nivel respecto al último registrado.
+  const prevAuraLevel = Number((lastAura?.payload as { auraLevel?: number } | null)?.auraLevel ?? 0);
+  if (aura.level > 0 && aura.level > prevAuraLevel) {
+    const title = `Aura ${aura.name}`;
+    await addTimelineEvent(supabase, userId, {
+      kind: "milestone",
+      title,
+      detail: aura.message,
+      payload: { auraLevel: aura.level },
+    });
+    timeline.unshift({ id: `local-aura-${aura.level}`, kind: "milestone", title, detail: aura.message, occurredAt: new Date().toISOString() });
+  }
   const previousPreds = (prevPreds ?? []).filter((p) => dayOf(String(p.generated_at)) !== today);
   const prediction = model.predict(featureSet, {
     previousLevels: previousPreds.map((p) => p.risk_level as RiskLevel),
@@ -298,11 +294,6 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
     return diff >= 0 && diff < 7 ? sum + count : sum;
   }, 0);
 
-  // Bonus activos de objetos de la tienda (afectan el Mundo de forma real)
-  const { data: effectRows } = await supabase
-    .from("item_effects")
-    .select("effect, magnitude, uses_left, expires_at")
-    .eq("user_id", userId);
   let vitalityBonus = 0;
   let harmonyBonus = 0;
   for (const r of effectRows ?? []) {
@@ -333,8 +324,9 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
 
 
   // El Mundo da logros (zonas abiertas): lo guarda solo el servidor.
+  // Se guarda en paralelo con la predicción del día (no dependen entre sí); se espera antes de responder.
   const writer = await gameWriter(supabase);
-  await writer.from("world_state").upsert(
+  const worldSaved = Promise.resolve(writer.from("world_state").upsert(
     {
       user_id: userId,
       vitality: world.vitality,
@@ -345,18 +337,13 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
       recomputed_at: new Date().toISOString(),
     },
     { onConflict: "user_id" },
-  );
+  ));
 
   // Trazabilidad: se persiste como máximo una predicción por día y se registra
   // en la historia unificada cuando la señal o la tendencia cambian.
   if (prediction.riskLevel !== "insuficiente") {
-    const { data: last } = await supabase
-      .from("wellbeing_predictions")
-      .select("generated_at, risk_level, trend")
-      .eq("user_id", userId)
-      .order("generated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    // La más reciente ya vino en prevPreds (mismo orden): sin otra consulta.
+    const last = prevPreds?.[0] ?? null;
     const lastDay = last?.generated_at ? dayOf(String(last.generated_at)) : null;
     if (lastDay !== today) {
       await writer.from("wellbeing_predictions").insert({
@@ -400,6 +387,8 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
       }
     }
   }
+
+  await worldSaved;
 
   // Caché de 60 s en modelRegistry: no añade una consulta por carga.
   const params = await loadActiveCompassParams(supabase);

@@ -6,6 +6,7 @@
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { roundSvgPath } from "./round-svg-path.mjs";
 
 const require = createRequire(import.meta.url);
 const set = require("@iconify-json/game-icons/icons.json");
@@ -24,7 +25,8 @@ function walk(dir) {
 walk(srcDir);
 
 const names = [...used].sort();
-const lines = names.map((n) => `  ${JSON.stringify(n)}: ${JSON.stringify(set.icons[n].body)},`);
+// 1 decimal basta para íconos de 512 × 512 y reduce el código inicial ~20 KB (gzip).
+const lines = names.map((n) => `  ${JSON.stringify(n)}: ${JSON.stringify(roundSvgPath(set.icons[n].body, 1))},`);
 const out = `// GENERADO por scripts/build-game-icons.mjs: no editar a mano.
 // Íconos de game-icons.net (Lorc, Delapouite y colaboradores), licencia CC BY 3.0.
 // Cada valor es el contenido SVG de un ícono de 512 × 512.

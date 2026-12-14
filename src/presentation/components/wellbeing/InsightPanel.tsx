@@ -5,7 +5,7 @@ import type { CheckinRecord, RiskLevel, WellbeingPrediction } from "@/domain/wel
 import { SAFETY_FLAG_COPY } from "@/domain/wellbeing/decision";
 import { suggestMissions } from "@/domain/wellbeing/recommendations";
 import { isoDay } from "@/domain/gamification/progression";
-import { MoodStressChart } from "@/presentation/components/admin/DashboardCharts";
+import { MoodStressTrend } from "@/presentation/components/wellbeing/MoodStressTrend";
 
 const LEVEL_LABEL: Record<RiskLevel, string> = { bajo: "en calma", moderado: "atenta", alto: "en alerta", insuficiente: "por calibrar" };
 // Cómo de afinada está la brújula (versión para el estudiante de CONFIDENCE_COPY).
@@ -52,7 +52,7 @@ export function InsightPanel({ prediction, previous, checkins }: {
         )}
         {series.length >= 2 && (
           <div className="mt-3 h-40">
-            <MoodStressChart data={series} />
+            <MoodStressTrend data={series} />
           </div>
         )}
       </section>

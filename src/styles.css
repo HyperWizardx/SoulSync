@@ -98,6 +98,12 @@
   }
 
 
+  /* La gráfica de la Brújula se dibuja de izquierda a derecha al aparecer. */
+  @keyframes chart-reveal {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
   @keyframes star-twinkle {
     0%, 100% { opacity: 0.2; }
     50% { opacity: 1; }
@@ -113,6 +119,10 @@
 
   .animate-float {
     animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-chart-reveal {
+    animation: chart-reveal 0.9s ease-out both;
   }
 
   .animate-star-twinkle {

@@ -10,7 +10,20 @@ import { getMissionById, type Mission } from "@/domain/gamification/missionsData
 export function RecommendedStrip({ onStart, exclude }: { onStart: (m: Mission) => void; exclude: ReadonlySet<string> }) {
   const [reroll, setReroll] = useState(0);
   const { data, isLoading, isFetching } = useRecommendations(reroll);
-  if (isLoading) return <div className="h-24 animate-pulse rounded-2xl bg-card" aria-busy="true" />;
+  // Mientras llega, ocupa el mismo alto (encabezado, frase y 3 misiones) para que la lista de abajo no salte.
+  if (isLoading) {
+    return (
+      <section className="rounded-2xl border border-primary/40 bg-primary/5 p-3" aria-label="Elegidas para ti" aria-busy="true">
+        <p className="flex min-h-9 items-center gap-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-primary">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden /> Elegidas para ti
+        </p>
+        <div className="mx-1 h-4 w-3/4 animate-pulse rounded bg-card" />
+        <ul className="mt-2 space-y-2" aria-hidden>
+          {[0, 1, 2].map((i) => <li key={i} className="h-[70px] animate-pulse rounded-xl border border-border bg-card" />)}
+        </ul>
+      </section>
+    );
+  }
   const recs = (data?.recommendations ?? []).filter((r) => !exclude.has(r.missionId));
   if (!data || recs.length === 0) return null;
   return (
