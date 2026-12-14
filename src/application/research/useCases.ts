@@ -11,6 +11,7 @@ import { CONSENT_VERSION } from '@/domain/wellbeing/types';
 import { consentState, consentedUserIds, daysAgoISO, requireRole, todayISO } from './access';
 import type { CheckinRecord, PredictionInput, ScaleRecord, TaskCategory, TaskStatus, FactorExplanation } from '@/domain/wellbeing/types';
 import { WHO5_CODE } from '@/domain/wellbeing/who5';
+import { dayOf } from '@/domain/gamification/progression';
 import { buildAlerts } from '@/domain/research/alerts';
 import { aggregatePopulation, participantCode, toCsv, type StudentRow } from '@/domain/research/aggregate';
 import { DATASET_COLUMNS, type AdminDeps, type StudentDetail, type DatasetKey } from '@/domain/research/ports';
@@ -66,7 +67,7 @@ async function loadStudentData(deps: AdminDeps, withEmails: boolean) {
   const examPeriod = isExamPeriod(today, ctx.calendar);
   const levelsByUser = new Map<string, RiskLevel[]>();
   for (const p of [...ctx.predictions].sort((a, b) => b.generated_at.localeCompare(a.generated_at))) {
-    if (p.generated_at.slice(0, 10) === today) continue;
+    if (dayOf(p.generated_at) === today) continue;
     levelsByUser.set(p.user_id, [...(levelsByUser.get(p.user_id) ?? []), p.risk_level as RiskLevel]);
   }
   const lastFollow = new Map<string, string>();
@@ -79,6 +80,8 @@ async function loadStudentData(deps: AdminDeps, withEmails: boolean) {
   const tasksByUser = groupBy(tasks);
   const scalesByUser = groupBy(scales);
 
+  // La ficha del estudiante reutiliza esta misma predicción (con sus misiones, meta y tareas reales).
+  const predictions = new Map<string, ReturnType<typeof runInference>>();
   const rows = profiles.map((p) => {
     const consent = consentState(consentByUser.get(p.user_id));
     const userCheckins: CheckinRecord[] = (checkinsByUser.get(p.user_id) ?? []).map((c) => ({
@@ -132,7 +135,7 @@ async function loadStudentData(deps: AdminDeps, withEmails: boolean) {
     // Mismas escalas que usa la inferencia del estudiante (más recientes primero).
     const userScales: ScaleRecord[] = (scalesByUser.get(p.user_id) ?? [])
       .slice().sort((a, b) => b.answered_at.localeCompare(a.answered_at))
-      .map((s) => ({ code: s.scale_code, raw: Number(s.raw_score), max: Number(s.max_score), answeredAt: s.answered_at.slice(0, 10) }));
+      .map((s) => ({ code: s.scale_code, raw: Number(s.raw_score), max: Number(s.max_score), answeredAt: dayOf(s.answered_at) }));
     const who5 = userScales.find((s) => s.code === WHO5_CODE);
 
     const prediction = runInference(
@@ -154,6 +157,7 @@ async function loadStudentData(deps: AdminDeps, withEmails: boolean) {
       { previousLevels: levelsByUser.get(p.user_id), examPeriod },
       model,
     );
+    predictions.set(p.user_id, prediction);
 
     return {
       ...base,
@@ -168,7 +172,7 @@ async function loadStudentData(deps: AdminDeps, withEmails: boolean) {
       forecastDip: forecastMood(userCheckins, today)?.dip ?? false,
     } satisfies StudentRow;
   });
-  return { rows, snapshot, ctx, today, model };
+  return { rows, snapshot, ctx, today, model, predictions };
 }
 
 export async function listStudentsUseCase(deps: AdminDeps, userId: string): Promise<StudentRow[]> {
@@ -185,8 +189,10 @@ export async function listStudentsUseCase(deps: AdminDeps, userId: string): Prom
 export async function getPopulationMetricsUseCase(deps: AdminDeps, userId: string) {
   await requireRole(deps, userId, 'investigador');
   const data = await loadStudentData(deps, false);
-  const rows = data.rows.map(r => ({ ...r, name: r.participantCode, email: null, lastFollowUp: null }));
-  return { metrics: aggregatePopulation(rows, data.today), rows, dashboard: dashboardFrom(data, rows), calendar: data.ctx.calendar, modelVersion: data.model.modelVersion, profiles: profilesFrom(data) };
+  const all = data.rows.map(r => ({ ...r, name: r.participantCode, email: null, lastFollowUp: null }));
+  // Solo estudiantes con consentimiento vigente; el total de la población sí cuenta a todos.
+  const rows = all.filter(r => r.consent === 'vigente');
+  return { metrics: { ...aggregatePopulation(rows, data.today), total: all.length }, rows, dashboard: dashboardFrom(data, rows), calendar: data.ctx.calendar, modelVersion: data.model.modelVersion, profiles: profilesFrom(data) };
 }
 
 function dashboardFrom(data: Awaited<ReturnType<typeof loadStudentData>>, rows: StudentRow[]) {
@@ -244,11 +250,8 @@ export async function getStudentDetailUseCase(deps: AdminDeps, userId: string, t
   const { tasks, ...detail } = snapshot;
   let explanation: FactorExplanation[] = [];
   let insufficientReason: string | null = null;
-  if (row.consent === 'vigente') {
-    const prediction = runInference(buildInput(todayISO(deps), detail.checkins, {}, 3, null,
-      tasks.map(t => ({ date: todayISO(deps), missionId: '', status: t.status as TaskStatus, category: t.category as TaskCategory, durationSeconds: 0 })),
-      detail.scales.map(s => ({ code: s.code, raw: s.raw, max: s.max, answeredAt: s.answeredAt.slice(0, 10) })),
-    ), { previousLevels: data.ctx.predictions.filter(p => p.user_id === targetId && p.generated_at.slice(0, 10) !== todayISO(deps)).sort((a, b) => b.generated_at.localeCompare(a.generated_at)).map(p => p.risk_level as RiskLevel), examPeriod: isExamPeriod(todayISO(deps), data.ctx.calendar) }, data.model);
+  const prediction = data.predictions.get(targetId); // solo existe con consentimiento vigente
+  if (prediction) {
     explanation = prediction.explanation;
     decision = {
       confidence: prediction.confidence ?? null,

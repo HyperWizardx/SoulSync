@@ -14,6 +14,7 @@ import { useDevicePrefs } from "@/presentation/hooks/useDevicePrefs";
 import { PrefSwitch } from "@/presentation/components/layout/PrefSwitch";
 import { ReminderSettings } from "@/presentation/components/layout/ReminderSettings";
 import { PageSkeleton } from "@/presentation/components/layout/PageSkeleton";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 import { playSound } from "@/shared/sound";
 import { tap as hapticTap } from "@/shared/haptics";
 import { WeeklyChart } from "@/presentation/components/layout/WeeklyChart";
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
-  const { user, isLoading, updateUser, updateSettings, archetypeName, signOut, useItem: applyItem, toggleEquip } = useUserStore();
+  const { user, isLoading, loadError, retry, retrying, updateUser, updateSettings, archetypeName, signOut, useItem: applyItem, toggleEquip } = useUserStore();
   const { data: summary } = useProfileSummary();
   const { data: adminAccess } = useAdminAccess();
   const navigate = useNavigate();
@@ -113,6 +114,7 @@ function ProfilePage() {
 
 
   if (isLoading) return <MobileLayout><PageSkeleton variant="profile" /></MobileLayout>;
+  if (loadError) return <MobileLayout><div className="px-4 pt-6"><ErrorState onRetry={retry} retrying={retrying} /></div></MobileLayout>;
 
   return (
     <MobileLayout>

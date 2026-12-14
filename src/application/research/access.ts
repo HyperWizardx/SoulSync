@@ -1,6 +1,7 @@
 /** Reglas compartidas de los casos de uso del panel: permisos por rol y consentimiento vigente. */
 import { CONSENT_VERSION } from '@/domain/wellbeing/types';
 import type { AdminDeps, AdminRole, ConsentRow } from '@/domain/research/ports';
+import { isoDay } from '@/domain/gamification/progression';
 
 export async function requireRole(deps: AdminDeps, userId: string, role: AdminRole) {
   const access = await deps.repository.readAccess(userId);
@@ -26,5 +27,5 @@ export function consentedUserIds(consents: readonly ConsentRow[]): Set<string> {
   return new Set([...latest.values()].filter((c) => consentState(c) === "vigente").map((c) => c.user_id));
 }
 
-export const todayISO = (deps: AdminDeps) => deps.now().toISOString().slice(0, 10);
-export const daysAgoISO = (deps: AdminDeps, n: number) => new Date(deps.now().getTime() - n * 86_400_000).toISOString().slice(0, 10);
+export const todayISO = (deps: AdminDeps) => isoDay(deps.now().getTime());
+export const daysAgoISO = (deps: AdminDeps, n: number) => isoDay(deps.now().getTime(), -n);

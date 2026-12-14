@@ -20,6 +20,8 @@ interface Props {
 export function ConsentCard({ accepted, acceptedAt, wearablesOptIn, shareWriting, pending, onChange, onShareWritingChange, sharePending = false, outdated = false }: Props) {
   const [wearables, setWearables] = useState(wearablesOptIn);
   const [writing, setWriting] = useState(shareWriting);
+  // Borrar es irreversible: se pide confirmar (como al salir del gremio).
+  const [confirmPurge, setConfirmPurge] = useState(false);
 
   if (accepted) {
     return (
@@ -44,13 +46,24 @@ export function ConsentCard({ accepted, acceptedAt, wearablesOptIn, shareWriting
                 <span className="block text-muted-foreground">{shareWriting ? "Lo pueden leer para acompañarte mejor." : "Por ahora tus escritos quedan solo para ti."}</span>
               </span>
             </label>
-            <button
-              onClick={() => onChange(false, false, false)}
-              disabled={pending}
-              className="mt-3 min-h-11 rounded-lg border border-border px-3 text-xs text-muted-foreground transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50"
-            >
-              Desactivar y borrar mis datos de bienestar
-            </button>
+            {confirmPurge ? (
+              <div role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-xs">
+                <p className="font-semibold text-foreground">¿Borrar todo tu registro de bienestar?</p>
+                <p className="mt-1 text-muted-foreground">Se borran para siempre tus check-ins, pergaminos, predicciones, historia y respuestas. No se puede deshacer.</p>
+                <div className="mt-2 flex gap-2">
+                  <button onClick={() => onChange(false, false, false)} disabled={pending} className="min-h-11 rounded-lg bg-destructive/15 px-3 font-semibold text-destructive disabled:opacity-50">Sí, borrar todo</button>
+                  <button onClick={() => setConfirmPurge(false)} className="min-h-11 rounded-lg px-3 text-muted-foreground">Cancelar</button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => setConfirmPurge(true)}
+                disabled={pending}
+                className="mt-3 min-h-11 rounded-lg border border-border px-3 text-xs text-muted-foreground transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50"
+              >
+                Desactivar y borrar mis datos de bienestar
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -21,11 +21,12 @@ const EXEMPT_PATHS = ["/create-avatar", "/auth", "/"];
  * /create-avatar en cada carga, antes de que llegaran sus datos reales.
  */
 export function OnboardingGate() {
-  const { user, isLoading, hasSession } = useUserStore();
+  const { user, isLoading, hasSession, hasProgress } = useUserStore();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!hasSession || isLoading) return;
+    // Si el progreso no cargó (sin señal, sesión vencida) no se sabe si ya tiene héroe: no redirigir.
+    if (!hasSession || isLoading || !hasProgress) return;
     if (typeof window === "undefined") return;
     if (EXEMPT_PATHS.includes(window.location.pathname)) return;
 
@@ -33,7 +34,7 @@ export function OnboardingGate() {
       // replace: el botón atrás no vuelve a una pantalla que redirige.
       navigate({ to: "/create-avatar", replace: true });
     }
-  }, [hasSession, isLoading, user.archetype, navigate]);
+  }, [hasSession, isLoading, hasProgress, user.archetype, navigate]);
 
   return null;
 }

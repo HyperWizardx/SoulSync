@@ -25,6 +25,9 @@ export default defineTool({
     }
     try {
       const result = await completeCatalogMission(supabaseForUser(ctx), userId, input);
+      if (result.repeated) {
+        return { content: [{ type: "text", text: `La misión "${input.missionId}" ya se cobró hoy: queda como práctica, sin recompensa.` }], structuredContent: result };
+      }
       return {
         content: [{
           type: "text",

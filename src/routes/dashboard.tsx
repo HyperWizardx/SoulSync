@@ -8,6 +8,7 @@ import { useUserStore } from "@/presentation/hooks/useUserStore";
 import { useWellbeing } from "@/presentation/hooks/useWellbeing";
 import { MiniAvatar3D } from "@/presentation/components/layout/MiniAvatar3D";
 import { PageSkeleton } from "@/presentation/components/layout/PageSkeleton";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 import { NextStepCard } from "@/presentation/components/layout/NextStepCard";
 import { useDailyGreeting } from "@/presentation/hooks/useDailyGreeting";
 import { ArchetypeCrest } from "@/presentation/components/avatars/ArchetypeCrest";
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/dashboard")({
 
 
 function DashboardPage() {
-  const { user, isLoading } = useUserStore();
+  const { user, isLoading, loadError, retry, retrying } = useUserStore();
   const { data: wb, isLoading: wbLoading } = useWellbeing();
   const greeting = useDailyGreeting();
   const archStyle = getArchetypeStyle(user.archetype);
@@ -71,6 +72,7 @@ function DashboardPage() {
   }), [user.name, archStyle.name, wb?.prediction, wb?.forecast, wb?.todayCheckin, showSupport]);
 
   if (isLoading) return <MobileLayout><PageSkeleton variant="dashboard" /></MobileLayout>;
+  if (loadError) return <MobileLayout><div className="px-4 pt-6"><ErrorState onRetry={retry} retrying={retrying} /></div></MobileLayout>;
 
   return (
     <MobileLayout>

@@ -2,6 +2,8 @@ import { Check } from "lucide-react";
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { createFileRoute } from "@tanstack/react-router";
 import { MobileLayout } from "@/presentation/components/layout/MobileLayout";
+import { PageSkeleton } from "@/presentation/components/layout/PageSkeleton";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 import { BackButton } from "@/presentation/components/layout/BackButton";
 import { Coins, Gem, Sparkles } from "lucide-react";
 import { useUserStore } from "@/presentation/hooks/useUserStore";
@@ -23,7 +25,7 @@ export const Route = createFileRoute("/store")({
 });
 
 function StorePage() {
-  const { user, buyItem, useItem: applyItem, toggleEquip } = useUserStore();
+  const { user, isLoading, loadError, retry, retrying, buyItem, useItem: applyItem, toggleEquip } = useUserStore();
 
   const owned = (item: StoreItem) => user.items.find((i) => i.item_name === item.name);
   const equippedCount = user.items.filter((i) => i.equipped).length;
@@ -112,6 +114,8 @@ function StorePage() {
     );
   };
 
+  if (isLoading) return <MobileLayout><PageSkeleton variant="profile" /></MobileLayout>;
+  if (loadError) return <MobileLayout><div className="px-4 pt-6"><ErrorState onRetry={retry} retrying={retrying} /></div></MobileLayout>;
   return (
     <MobileLayout>
       <div className="px-4 pt-6">

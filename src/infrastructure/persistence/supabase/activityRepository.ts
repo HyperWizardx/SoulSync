@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { summarizeWeek, weekStart, type ActivityLog, type ActivityWeek, type Intensity } from "@/domain/wellbeing/activity";
+import { gameWriter } from "./gameWriter";
 
 type Db = SupabaseClient<Database>;
 
@@ -36,7 +37,8 @@ export async function loadActivityWeek(db: Db, userId: string, today: string): P
 }
 
 export async function insertActivity(db: Db, userId: string, log: ActivityLog) {
-  const { error } = await db.from("activity_logs").insert({
+  // Da logros (semanas activas): lo escribe solo el servidor (migración 0012).
+  const { error } = await (await gameWriter(db)).from("activity_logs").insert({
     user_id: userId, activity_date: log.date, minutes: log.minutes, intensity: log.intensity, strength: log.strength,
   });
   if (error) throw new Error("No se pudo guardar tu actividad.");

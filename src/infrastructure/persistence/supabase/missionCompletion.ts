@@ -7,14 +7,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { getMissionById, missionCategory, pathBlocker } from "@/domain/gamification/missionsData";
-import { isEffectActive } from "@/domain/gamification/progression";
+import { isEffectActive, isoDay } from "@/domain/gamification/progression";
 import { CATEGORY_LABEL, isAffine } from "@/domain/identity/archetype";
 import { planMissionCompletion } from "@/application/gamification/completeMission";
 import { addTimelineEvent, hasActiveConsent } from "./wellbeingRepository";
 import { consumeUses, evaluateAndGrant } from "./gamificationRepository";
 import { markRecommendationTaken } from "./recommendationRepository";
 import { gameWriter } from "./gameWriter";
-import { ALREADY_CLAIMED_MESSAGE, canClaimMission, claimWindowStart } from "@/domain/gamification/missionRepeat";
 
 type Db = SupabaseClient<Database>;
 
@@ -25,10 +24,25 @@ export class UnknownMissionError extends Error {
 type CompletionResult = {
   leveledUp: boolean; newLevel: number; xp: number; streak: number; unlockedAchievements: string[];
   gainedXp: number; gainedCoins: number; gainedGems: number; boosted: boolean; affinity: boolean;
+  /** true = ya se cobró hoy: cuenta como práctica, sin recompensa. */
+  repeated: boolean;
 };
 
+/** Código de Postgres para "fila duplicada" (índice único de un cobro por misión y día). */
+const UNIQUE_VIOLATION = "23505";
+
+async function readPlayer(db: Db, userId: string) {
+  const [pRes, sRes, aRes] = await Promise.all([
+    db.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
+    db.from("user_stats").select("*").eq("user_id", userId).maybeSingle(),
+    db.from("user_attributes").select("*").eq("user_id", userId).maybeSingle(),
+  ]);
+  if (!pRes.data || !sRes.data || !aRes.data) throw new Error("Perfil no inicializado");
+  return { p: pRes.data, s: sRes.data, a: aRes.data };
+}
+
 export async function completeCatalogMission(
-  db: Db, userId: string, input: { missionId: string; durationSeconds?: number }, attempt = 0,
+  db: Db, userId: string, input: { missionId: string; durationSeconds?: number },
 ): Promise<CompletionResult> {
   const mission = getMissionById(input.missionId);
   if (!mission) throw new UnknownMissionError(input.missionId);
@@ -36,21 +50,17 @@ export async function completeCatalogMission(
   const isAR = mission.isAR ?? false;
   const r = mission.reward;
 
-  // 1. Estado actual, objetos activos/equipados y cobros recientes de esta misión.
+  // 1. Estado actual, objetos activos/equipados y si esta misión ya se cobró hoy (día de Colombia).
   const now = Date.now();
-  const [pRes, sRes, aRes, efRes, invRes, recentRes, writer] = await Promise.all([
-    db.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
-    db.from("user_stats").select("*").eq("user_id", userId).maybeSingle(),
-    db.from("user_attributes").select("*").eq("user_id", userId).maybeSingle(),
+  const today = isoDay(now);
+  const [player, efRes, invRes, todayRes, writer] = await Promise.all([
+    readPlayer(db, userId),
     db.from("item_effects").select("*").eq("user_id", userId),
     db.from("inventory").select("*").eq("user_id", userId).eq("equipped", true),
-    db.from("mission_completions").select("completed_at").eq("user_id", userId).eq("mission_id", mission.id).gte("completed_at", claimWindowStart(now)),
+    db.from("mission_completions").select("id").eq("user_id", userId).eq("mission_id", mission.id).eq("completed_date", today).limit(1),
     gameWriter(db),
   ]);
-  if (!pRes.data || !sRes.data || !aRes.data) throw new Error("Perfil no inicializado");
-  // Una misión se cobra una vez por día: repetir la petición no da recompensas extra.
-  if (!canClaimMission((recentRes.data ?? []).map((row) => String(row.completed_at)), now)) throw new Error(ALREADY_CLAIMED_MESSAGE);
-  const p = pRes.data, s = sRes.data, a = aRes.data;
+  let { p, s, a } = player;
   if (mission.requiredLevel && p.level < mission.requiredLevel) throw new Error(`Requiere nivel ${mission.requiredLevel}`);
   if (mission.archetype !== undefined && mission.archetype !== p.archetype) throw new Error("Esta misión es exclusiva de otro arquetipo.");
   if (mission.path) {
@@ -72,14 +82,21 @@ export async function completeCatalogMission(
   const equippedKeys = (invRes.data ?? []).map((row) => (row.item_key as string | null) ?? "");
   const affinity = isAffine(p.archetype, category);
 
+  // Una misión paga una vez por día: repetirla (o repetir la petición) es práctica sin recompensa.
+  const repeat = (): CompletionResult => ({
+    leveledUp: false, newLevel: p.level, xp: p.xp, streak: p.streak, unlockedAchievements: [],
+    gainedXp: 0, gainedCoins: 0, gainedGems: 0, boosted: false, affinity, repeated: true,
+  });
+  if (todayRes.data?.length) return repeat();
+
   // 2. Caso de uso: cálculo puro del resultado con la recompensa del catálogo.
-  const plan = planMissionCompletion(
+  const plan = (st: typeof player) => planMissionCompletion(
     {
-      xp: p.xp, level: p.level, coins: p.coins, gems: p.gems, streak: p.streak, lastMissionDate: p.last_mission_date,
-      stats: { bienestar: s.bienestar, resiliencia: s.resiliencia, energia: s.energia, claridad: s.claridad },
+      xp: st.p.xp, level: st.p.level, coins: st.p.coins, gems: st.p.gems, streak: st.p.streak, lastMissionDate: st.p.last_mission_date,
+      stats: { bienestar: st.s.bienestar, resiliencia: st.s.resiliencia, energia: st.s.energia, claridad: st.s.claridad },
       attributes: {
-        resiliencia: a.resiliencia, empatia: a.empatia, mindfulness: a.mindfulness,
-        autoconocimiento: a.autoconocimiento, conexion_social: a.conexion_social, creatividad: a.creatividad,
+        resiliencia: st.a.resiliencia, empatia: st.a.empatia, mindfulness: st.a.mindfulness,
+        autoconocimiento: st.a.autoconocimiento, conexion_social: st.a.conexion_social, creatividad: st.a.creatividad,
       },
     },
     {
@@ -94,68 +111,79 @@ export async function completeCatalogMission(
     now,
     affinity,
   );
+  let result = plan({ p, s, a });
 
-  // 3. Persistir gamificación (solo el servidor escribe el progreso). El perfil se guarda solo si
-  // nadie lo cambió desde que se leyó: si llegan varias peticiones a la vez, una gana y las demás
-  // vuelven a empezar con el estado nuevo (y el límite diario ya las cuenta).
-  const { data: saved, error: saveErr } = await writer.from("profiles").update(plan.profile)
-    .eq("user_id", userId).eq("xp", p.xp).eq("coins", p.coins).eq("gems", p.gems).select("user_id");
-  if (saveErr) throw new Error(saveErr.message);
-  if (!saved?.length) {
-    if (attempt >= 2) throw new Error("Tu progreso se está guardando. Intenta de nuevo en un momento.");
-    return completeCatalogMission(db, userId, input, attempt + 1);
+  // 3. Primero se reserva el cobro del día: con el índice único (migración 0012) dos peticiones a
+  // la vez no pueden pasar ambas; la que llega segunda queda como práctica.
+  const { data: claim, error: claimErr } = await writer.from("mission_completions").insert({
+    user_id: userId, mission_id: mission.id, title: mission.title, xp_earned: result.gainedXp,
+    is_ar: isAR, category, completed_date: result.today,
+  }).select("id").single();
+  if (claimErr) {
+    if (claimErr.code === UNIQUE_VIOLATION) return repeat();
+    throw new Error(claimErr.message);
+  }
+  const releaseClaim = () => writer.from("mission_completions").delete().eq("id", claim.id).eq("user_id", userId);
+
+  // Luego se paga. El perfil se guarda solo si nadie lo cambió desde que se leyó (p. ej. una
+  // compra a la vez); si cambió, se vuelve a leer y a calcular, hasta 3 intentos.
+  for (let attempt = 0; ; attempt++) {
+    const { data: saved, error: saveErr } = await writer.from("profiles").update(result.profile)
+      .eq("user_id", userId).eq("xp", p.xp).eq("coins", p.coins).eq("gems", p.gems).select("user_id");
+    if (saveErr) { await releaseClaim(); throw new Error(saveErr.message); }
+    if (saved?.length) break;
+    if (attempt >= 2) { await releaseClaim(); throw new Error("Tu progreso se está guardando. Intenta de nuevo en un momento."); }
+    ({ p, s, a } = await readPlayer(db, userId));
+    result = plan({ p, s, a });
   }
   const results = await Promise.all([
-    writer.from("user_stats").update(plan.stats).eq("user_id", userId),
-    writer.from("user_attributes").update(plan.attributes).eq("user_id", userId),
-    writer.from("mission_completions").insert({
-      user_id: userId, mission_id: mission.id, title: mission.title, xp_earned: plan.gainedXp,
-      is_ar: isAR, category, completed_date: plan.today,
-    }),
+    writer.from("user_stats").update(result.stats).eq("user_id", userId),
+    writer.from("user_attributes").update(result.attributes).eq("user_id", userId),
   ]);
   const err = results.find((res) => res.error)?.error;
   if (err) throw new Error(err.message);
 
   // 4. Telemetría de bienestar (solo con consentimiento) y logros, en paralelo: tablas distintas.
   const recordTelemetry = async () => {
-    const [, consented] = await Promise.all([consumeUses(writer, userId, plan.effectsToConsume), hasActiveConsent(db, userId)]);
+    const [, consented] = await Promise.all([consumeUses(writer, userId, result.effectsToConsume), hasActiveConsent(db, userId)]);
     if (!consented) return;
     await Promise.all([
-      db.from("task_events").insert({
+      writer.from("task_events").insert({
         user_id: userId, mission_id: mission.id, title: mission.title, category, status: "completed",
-        duration_seconds: input.durationSeconds ?? 0, is_ar: isAR, occurred_date: plan.today,
+        duration_seconds: input.durationSeconds ?? 0, is_ar: isAR, occurred_date: result.today,
       }),
       addTimelineEvent(db, userId, {
         kind: "task_completed",
         title: `Misión cumplida: ${mission.title}`,
-        detail: `+${plan.gainedXp} XP · ${CATEGORY_LABEL[category]}${plan.boosted ? " · con objeto activo" : ""}${affinity ? " · afín a tu arquetipo" : ""}`,
-        payload: { missionId: mission.id, xp: plan.gainedXp, isAR, boosted: plan.boosted, affinity },
+        detail: `+${result.gainedXp} XP · ${CATEGORY_LABEL[category]}${result.boosted ? " · con objeto activo" : ""}${affinity ? " · afín a tu arquetipo" : ""}`,
+        payload: { missionId: mission.id, xp: result.gainedXp, isAR, boosted: result.boosted, affinity },
       }),
     ]);
     // El hito va después de la tarea para que el historial los muestre en orden.
-    if (plan.leveledUp) {
+    if (result.leveledUp) {
       await addTimelineEvent(db, userId, {
-        kind: "milestone", title: `Subiste a nivel ${plan.profile.level}`,
-        detail: "¡Tu héroe se hizo más fuerte!", payload: { level: plan.profile.level },
+        kind: "milestone", title: `Subiste a nivel ${result.profile.level}`,
+        detail: "¡Tu héroe se hizo más fuerte!", payload: { level: result.profile.level },
       });
     }
   };
   const [unlocked] = await Promise.all([
-    evaluateAndGrant(db, userId, { level: plan.profile.level, streak: plan.profile.streak }),
+    evaluateAndGrant(db, userId, { level: result.profile.level, streak: result.profile.streak }),
     recordTelemetry(),
-    markRecommendationTaken(db, userId, mission.id, plan.today), // evalúa el recomendador
+    markRecommendationTaken(db, userId, mission.id, result.today), // evalúa el recomendador
   ]);
 
   return {
-    leveledUp: plan.leveledUp,
-    newLevel: plan.profile.level,
-    xp: plan.profile.xp,
-    streak: plan.profile.streak,
+    leveledUp: result.leveledUp,
+    newLevel: result.profile.level,
+    xp: result.profile.xp,
+    streak: result.profile.streak,
     unlockedAchievements: unlocked,
-    gainedXp: plan.gainedXp,
-    gainedCoins: plan.gainedCoins,
+    gainedXp: result.gainedXp,
+    gainedCoins: result.gainedCoins,
     gainedGems: r.gems ?? 0,
-    boosted: plan.boosted,
+    boosted: result.boosted,
     affinity,
+    repeated: false,
   };
 }

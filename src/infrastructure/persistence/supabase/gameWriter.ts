@@ -3,8 +3,10 @@
  *
  * Nivel, XP, monedas, gemas, racha, estadísticas, atributos, inventario, efectos de objetos,
  * logros, misiones cumplidas y el estado del Mundo son "dinero del juego": el navegador NO puede
- * escribirlos (migración 0010 quita esos permisos). Solo las server functions, después de validar
- * con las reglas del Dominio, los guardan con el cliente de servicio.
+ * escribirlos (migración 0011 quita esos permisos; la 0012 hace lo mismo con check-ins, escalas,
+ * predicciones, tareas, historia y actividad). Solo las server functions, después de validar con las
+ * reglas del Dominio, los guardan con el cliente de servicio. El panel de investigación también lee
+ * con él, después de comprobar el rol (ver admin.functions).
  *
  * IMPORTANTE: el cliente de servicio salta RLS, así que TODA escritura con él debe filtrar por el
  * userId verificado por requireSupabaseAuth (nunca por un id que venga del navegador).

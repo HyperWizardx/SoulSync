@@ -82,6 +82,28 @@ describe('Lectura por puertos', () => {
     expect(detail.row.userId).toBe(uid);
     expect(detail.insufficientReason).not.toBeNull();
   });
+  it('la ficha explica el riesgo con los mismos datos que la fila (misiones y meta reales)', async () => {
+    const { deps, repository } = setup();
+    const days = Array.from({ length: 10 }, (_, i) => `2026-10-${String(12 + i).padStart(2, '0')}`);
+    vi.mocked(repository.loadStudents).mockResolvedValue({
+      ...snapshot,
+      checkins: days.map((d) => ({ user_id: uid, checkin_date: d, mood: 2, stress: 4, energy: 2, social: 2, sleep_hours: 6, checkin_local_hour: 21, response_seconds: 30 })),
+      missions: days.flatMap((d) => [1, 2, 3].map(() => ({ user_id: uid, completed_date: d, completed_at: `${d}T15:00:00Z` }))),
+    });
+    const detail = await getStudentDetailUseCase(deps, uid, uid);
+    const detailRisk = detail.explanation.filter((f) => f.direction === 'riesgo').slice(0, 3).map((f) => f.label);
+    expect(detail.row.topFactors?.length).toBeGreaterThan(0);
+    expect(detailRisk).toEqual(detail.row.topFactors);
+  });
+  it('las métricas de investigación excluyen a quien no tiene consentimiento vigente', async () => {
+    const { deps, repository } = setup();
+    const other = '99999999-2222-3333-4444-555555555555';
+    vi.mocked(repository.loadStudents).mockResolvedValue({ ...snapshot, profiles: [...snapshot.profiles, { ...snapshot.profiles[0]!, user_id: other }] });
+    const result = await getPopulationMetricsUseCase(deps, uid);
+    expect(result.rows.map((r) => r.userId)).toEqual([uid]);
+    expect(result.metrics.total).toBe(2);
+    expect(result.metrics.withConsent).toBe(1);
+  });
   it('un estudiante sin consentimiento no genera señales', async () => {
     const { deps, repository } = setup();
     vi.mocked(repository.loadStudents).mockResolvedValue({ ...snapshot, consents: [] });

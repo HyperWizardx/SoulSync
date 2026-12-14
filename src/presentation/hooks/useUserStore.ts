@@ -9,13 +9,18 @@ export type { UserStats, UserAttributes, TaskCategoryName, MissionReward, UserSe
 export { useProfileSummary, useWeeklyStats } from './user/useProgressQueries';
 
 export function useUserStore() {
-  const { data, isLoading, hasSession } = useProgressQuery();
+  const { data, isLoading, hasSession, isError, isFetching, refetch } = useProgressQuery();
   const user = toUserData(data);
   const profile = useProfileActions();
   const missions = useMissionActions(user.level);
   const inventory = useInventoryActions();
   return {
     user, isLoading, hasSession,
+    // Sin datos del servidor `user` es el héroe por defecto: las pantallas muestran error, no ese héroe.
+    hasProgress: Boolean(data),
+    loadError: isError && !data,
+    retrying: isFetching,
+    retry: () => void refetch(),
     ...profile, ...missions, ...inventory,
     archetypeName: getArchetypeStyle(user.archetype).name,
   };

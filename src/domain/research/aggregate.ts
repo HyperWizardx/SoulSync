@@ -1,3 +1,4 @@
+import { dayOf } from "../gamification/progression";
 import type { RiskLevel, TrendDirection } from "@/domain/wellbeing/types";
 
 /**
@@ -83,7 +84,7 @@ export function aggregatePopulation(rows: StudentRow[], today: string): Populati
       if (row.riskLevel !== "insuficiente") withSignal += 1;
     }
     if (row.trend) trendDistribution[row.trend] += 1;
-    if (row.lastActivity?.slice(0, 10) === today) activeToday += 1;
+    if (row.lastActivity && dayOf(row.lastActivity) === today) activeToday += 1;
     if (row.adherence7 !== null) adherences.push(row.adherence7);
     if (row.consent === "vigente") {
       checkinCounts.push(row.checkins14);

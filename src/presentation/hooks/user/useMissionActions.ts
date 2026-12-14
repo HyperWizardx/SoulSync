@@ -17,6 +17,8 @@ export interface MissionResult {
   gainedGems: number;
   boosted: boolean;
   affinity: boolean;
+  /** Ya se cobró hoy: cuenta como práctica, sin recompensa. */
+  repeated?: boolean;
 }
 
 export function useMissionActions(level: number) {

@@ -7,7 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { buildAchievementContext } from "@/infrastructure/persistence/supabase/gamificationRepository";
-import { isEffectActive } from "@/domain/gamification/progression";
+import { isEffectActive, isoDay } from "@/domain/gamification/progression";
 import { gameWriter } from "@/infrastructure/persistence/supabase/gameWriter";
 
 export type ProgressPayload = {
@@ -190,10 +190,11 @@ export const getProfileSummary = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const ctx = await buildAchievementContext(supabase, userId);
-    const today = new Date().toISOString().slice(0, 10);
-    const since30 = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
-    const since7 = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
-    const since14 = new Date(Date.now() - 13 * 86400000).toISOString().slice(0, 10);
+    const now = Date.now();
+    const today = isoDay(now);
+    const since30 = isoDay(now, -29);
+    const since7 = isoDay(now, -6);
+    const since14 = isoDay(now, -13);
 
     const { data: recent } = await supabase
       .from("mission_completions")
@@ -297,7 +298,8 @@ export const getWeeklyStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const since = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+    const now = Date.now();
+    const since = isoDay(now, -6);
     const { data, error } = await supabase
       .from("mission_completions")
       .select("completed_date, xp_earned, is_ar")
@@ -306,7 +308,7 @@ export const getWeeklyStats = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     const buckets: Record<string, { xp: number; count: number; ar: number }> = {};
     for (let i = 0; i < 7; i++) {
-      const d = new Date(Date.now() - (6 - i) * 86400000).toISOString().slice(0, 10);
+      const d = isoDay(now, i - 6);
       buckets[d] = { xp: 0, count: 0, ar: 0 };
     }
     for (const row of data ?? []) {

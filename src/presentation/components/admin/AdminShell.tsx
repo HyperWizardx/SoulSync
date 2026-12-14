@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { ShieldCheck, ArrowLeft } from "lucide-react";
 import { useAdminAccess } from "@/presentation/hooks/useAdmin";
 import { useAuthSession } from "@/presentation/components/layout/AuthSessionProvider";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 
 /**
  * Contenedor del panel de administración. La verificación real de permisos
@@ -25,7 +26,7 @@ export function AdminShell({
 }) {
   const navigate = useNavigate();
   const { hasSession, isCheckingSession } = useAuthSession();
-  const { data: access, isLoading } = useAdminAccess();
+  const { data: access, isLoading, isError, isFetching, refetch } = useAdminAccess();
 
   useEffect(() => {
     if (isCheckingSession) return;
@@ -72,6 +73,8 @@ export function AdminShell({
         <div className="flex min-h-[40vh] items-center justify-center">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
+      ) : isError && !access ? (
+        <ErrorState message="No pudimos verificar tus permisos. Revisa tu conexión e inténtalo de nuevo." onRetry={() => refetch()} retrying={isFetching} />
       ) : !allowed ? (
         <div className="rounded-2xl border border-border bg-card p-8 text-center">
           <p className="font-semibold text-foreground">Acceso restringido</p>

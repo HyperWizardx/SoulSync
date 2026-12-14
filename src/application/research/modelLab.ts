@@ -15,6 +15,7 @@ import { buildProfileVectors } from '@/domain/research/profileVectors';
 import { EQUITY_ATTRIBUTES, equityGroup } from '@/domain/research/participant';
 import type { AdminDeps, TrainingSnapshot } from '@/domain/research/ports';
 import { consentedUserIds, daysAgoISO, requireRole, todayISO } from './access';
+import { dayOf } from '@/domain/gamification/progression';
 
 /** Lo que se guarda como métricas de cada brújula entrenada y se muestra en el panel. */
 export interface CompassReport {
@@ -63,7 +64,7 @@ export function historiesFrom(snap: TrainingSnapshot): StudentHistory[] {
   for (const t of snap.tasks) map.get(t.user_id)?.taskEvents.push({
     date: t.occurred_date, missionId: t.mission_id, status: t.status as TaskStatus, category: t.category as TaskCategory, durationSeconds: Number(t.duration_seconds ?? 0),
   });
-  for (const s of snap.scales) map.get(s.user_id)?.scales.push({ code: s.scale_code, raw: Number(s.raw_score), max: Number(s.max_score), answeredAt: s.answered_at.slice(0, 10) });
+  for (const s of snap.scales) map.get(s.user_id)?.scales.push({ code: s.scale_code, raw: Number(s.raw_score), max: Number(s.max_score), answeredAt: dayOf(s.answered_at) });
   return [...map.values()];
 }
 

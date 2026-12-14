@@ -7,7 +7,9 @@ import { activateCompassVersion, fetchAll, loadActiveCompassParams, saveCompassV
 import { toResponseRecords } from '@/domain/gamification/missionResponses';
 
 // El cliente privilegiado se suministra desde el handler y solo se solicita tras comprobar el rol.
-export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityClient: () => Promise<SupabaseClient<Database>>) {
+// `reader` lee los datos de estudiantes de listas, métricas, entrenamiento y exportación: la sesión del
+// usuario (RLS) para psicología, o el cliente del servidor para investigación (ver admin.functions).
+export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityClient: () => Promise<SupabaseClient<Database>>, reader: SupabaseClient<Database> = supabase) {
   const repository: AdminRepository = {
     async readAccess(userId) {
       const [p, i] = await Promise.all([
@@ -22,8 +24,8 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
     async loadDecisionContext(since) {
       const [cal, preds, fups] = await Promise.all([
         supabase.from('academic_calendar').select('id, label, start_date, end_date, kind').order('start_date', { ascending: false }),
-        supabase.from('wellbeing_predictions').select('user_id, risk_level, generated_at').gte('generated_at', `${since}T00:00:00Z`),
-        supabase.from('follow_ups').select('student_id, created_at'),
+        reader.from('wellbeing_predictions').select('user_id, risk_level, generated_at').gte('generated_at', `${since}T00:00:00Z`),
+        reader.from('follow_ups').select('student_id, created_at'),
       ]);
       return {
         calendar: (cal.data ?? []).map((c) => ({ id: c.id, label: c.label, start: String(c.start_date), end: String(c.end_date), kind: c.kind })),
@@ -49,12 +51,12 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
     },
     async loadStudents(withEmails, since, sinceTs) {
   const [profiles, consents, checkins, missions, tasks, scales] = await Promise.all([
-    fetchAll((a, b) => supabase.from("profiles").select("user_id, name, level, streak, archetype, daily_goal, last_mission_date").order("user_id").range(a, b)),
-    fetchAll((a, b) => supabase.from("research_consent").select("user_id, consent_version, revoked_at, accepted_at").order("accepted_at", { ascending: false }).range(a, b)),
-    fetchAll((a, b) => supabase.from("wellbeing_checkins").select("user_id, checkin_date, mood, stress, energy, social, sleep_hours, checkin_local_hour, response_seconds").gte("checkin_date", since).order("checkin_date").order("user_id").range(a, b)),
-    fetchAll((a, b) => supabase.from("mission_completions").select("user_id, completed_date, completed_at").gte("completed_at", sinceTs).order("completed_at").range(a, b)),
-    fetchAll((a, b) => supabase.from("task_events").select("user_id, occurred_date, mission_id, status, category, duration_seconds").gte("occurred_date", since).order("occurred_date").order("user_id").range(a, b)),
-    fetchAll((a, b) => supabase.from("wellbeing_scales").select("user_id, scale_code, raw_score, max_score, answered_at").gte("answered_at", `${since}T00:00:00Z`).order("answered_at", { ascending: false }).range(a, b)),
+    fetchAll((a, b) => reader.from("profiles").select("user_id, name, level, streak, archetype, daily_goal, last_mission_date").order("user_id").range(a, b)),
+    fetchAll((a, b) => reader.from("research_consent").select("user_id, consent_version, revoked_at, accepted_at").order("accepted_at", { ascending: false }).range(a, b)),
+    fetchAll((a, b) => reader.from("wellbeing_checkins").select("user_id, checkin_date, mood, stress, energy, social, sleep_hours, checkin_local_hour, response_seconds").gte("checkin_date", since).order("checkin_date").order("user_id").range(a, b)),
+    fetchAll((a, b) => reader.from("mission_completions").select("user_id, completed_date, completed_at").gte("completed_at", sinceTs).order("completed_at").range(a, b)),
+    fetchAll((a, b) => reader.from("task_events").select("user_id, occurred_date, mission_id, status, category, duration_seconds").gte("occurred_date", since).order("occurred_date").order("user_id").range(a, b)),
+    fetchAll((a, b) => reader.from("wellbeing_scales").select("user_id, scale_code, raw_score, max_score, answered_at").gte("answered_at", `${since}T00:00:00Z`).order("answered_at", { ascending: false }).range(a, b)),
   ]);
 
   const emails = new Map<string, string>();
@@ -141,26 +143,26 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
   },
 
     async loadConsents() {
-      const { data, error } = await supabase.from('research_consent').select('user_id, consent_version, revoked_at, accepted_at').order('accepted_at', { ascending: false });
+      const { data, error } = await reader.from('research_consent').select('user_id, consent_version, revoked_at, accepted_at').order('accepted_at', { ascending: false });
       if (error) throw new Error('No se pudo consultar el consentimiento.');
       return data ?? [];
     },
     async loadDataset(dataset, ids) {
       const tables = { checkins: 'wellbeing_checkins', task_events: 'task_events', missions: 'mission_completions', predictions: 'wellbeing_predictions', scales: 'wellbeing_scales' } as const;
-      const rows = await fetchAll((a, b) => supabase.from(tables[dataset]).select(DATASET_COLUMNS[dataset]).in('user_id', ids).range(a, b) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>);
+      const rows = await fetchAll((a, b) => reader.from(tables[dataset]).select(DATASET_COLUMNS[dataset]).in('user_id', ids).range(a, b) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>);
       return rows;
     },
     loadActiveCompass: () => loadActiveCompassParams(supabase),
     async loadTrainingSnapshot(since) {
       const [profiles, consents, checkins, missions, tasks, scales, participants] = await Promise.all([
-        fetchAll((a, b) => supabase.from('profiles').select('user_id, archetype, daily_goal').order('user_id').range(a, b)),
-        fetchAll((a, b) => supabase.from('research_consent').select('user_id, consent_version, revoked_at, accepted_at').order('accepted_at', { ascending: false }).range(a, b)),
-        fetchAll((a, b) => supabase.from('wellbeing_checkins').select('user_id, checkin_date, mood, stress, energy, social, sleep_hours, checkin_local_hour, response_seconds').gte('checkin_date', since).order('checkin_date').order('user_id').range(a, b)),
-        fetchAll((a, b) => supabase.from('mission_completions').select('user_id, completed_date').gte('completed_date', since).order('completed_date').order('user_id').range(a, b)),
-        fetchAll((a, b) => supabase.from('task_events').select('user_id, occurred_date, mission_id, status, category, duration_seconds').gte('occurred_date', since).order('occurred_date').order('user_id').range(a, b)),
-        fetchAll((a, b) => supabase.from('wellbeing_scales').select('user_id, scale_code, raw_score, max_score, answered_at').gte('answered_at', `${since}T00:00:00Z`).order('answered_at').range(a, b)),
-        // Solo el rol de investigación puede leerla (RLS); para psicología llega vacía.
-        fetchAll((a, b) => supabase.from('participant_profile').select('user_id, age_band, gender, semester_band').order('user_id').range(a, b)),
+        fetchAll((a, b) => reader.from('profiles').select('user_id, archetype, daily_goal').order('user_id').range(a, b)),
+        fetchAll((a, b) => reader.from('research_consent').select('user_id, consent_version, revoked_at, accepted_at').order('accepted_at', { ascending: false }).range(a, b)),
+        fetchAll((a, b) => reader.from('wellbeing_checkins').select('user_id, checkin_date, mood, stress, energy, social, sleep_hours, checkin_local_hour, response_seconds').gte('checkin_date', since).order('checkin_date').order('user_id').range(a, b)),
+        fetchAll((a, b) => reader.from('mission_completions').select('user_id, completed_date').gte('completed_date', since).order('completed_date').order('user_id').range(a, b)),
+        fetchAll((a, b) => reader.from('task_events').select('user_id, occurred_date, mission_id, status, category, duration_seconds').gte('occurred_date', since).order('occurred_date').order('user_id').range(a, b)),
+        fetchAll((a, b) => reader.from('wellbeing_scales').select('user_id, scale_code, raw_score, max_score, answered_at').gte('answered_at', `${since}T00:00:00Z`).order('answered_at').range(a, b)),
+        // Solo la usan casos de uso del rol de investigación (psicología nunca la ve).
+        fetchAll((a, b) => reader.from('participant_profile').select('user_id, age_band, gender, semester_band').order('user_id').range(a, b)),
       ]);
       return {
         profiles, consents, checkins, missions, tasks, participants,

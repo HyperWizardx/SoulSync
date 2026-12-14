@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Search, Users, AlertTriangle, ShieldCheck, Activity } from "lucide-react";
 import { AdminShell } from "@/presentation/components/admin/AdminShell";
 import { useAdminAccess, usePsychologistDashboard, useStudents } from "@/presentation/hooks/useAdmin";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 import { ChartCard, DonutChart, HorizontalBars, MoodStressChart, RiskHistoryChart, StatTile } from "@/presentation/components/admin/DashboardCharts";
 import type { StudentRow } from "@/service/server-functions/admin.functions";
 import { AlertsPanel } from "@/presentation/components/admin/AlertsPanel";
@@ -38,8 +39,9 @@ const CONSENT_LABEL: Record<StudentRow["consent"], string> = {
 
 function AdminStudentsPage() {
   const { data: access } = useAdminAccess();
-  const { data: students, isLoading } = useStudents(Boolean(access?.psicologo));
-  const { data: dash } = usePsychologistDashboard(Boolean(access?.psicologo));
+  const { data: students, isLoading, isError, isFetching, refetch } = useStudents(Boolean(access?.psicologo));
+  const dashQuery = usePsychologistDashboard(Boolean(access?.psicologo));
+  const dash = dashQuery.data;
   const [query, setQuery] = useState("");
   const [risk, setRisk] = useState<string>("todos");
   const [consent, setConsent] = useState<string>("todos");
@@ -81,12 +83,17 @@ function AdminStudentsPage() {
         ].map((c) => (
           <div key={c.label} className="rounded-2xl border border-border bg-card p-4">
             <c.icon className="mb-2 h-4 w-4 text-primary" />
-            <p className="text-2xl font-bold text-foreground">{c.value}</p>
+            <p className="text-2xl font-bold text-foreground">{students ? c.value : "—"}</p>
             <p className="text-xs text-muted-foreground">{c.label}</p>
           </div>
         ))}
       </div>
 
+      {dashQuery.isError && !dash && (
+        <div className="mb-5">
+          <ErrorState message="No se pudieron cargar las alertas del grupo. Ningún estudiante queda fuera: vuelve a intentarlo." onRetry={() => dashQuery.refetch()} retrying={dashQuery.isFetching} />
+        </div>
+      )}
       {dash && (
         <>
           <AlertsPanel alerts={dash.alerts} />
@@ -151,6 +158,8 @@ function AdminStudentsPage() {
         <div className="flex min-h-[30vh] items-center justify-center">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
+      ) : isError && !students ? (
+        <ErrorState message="No se pudo cargar la lista de estudiantes." onRetry={() => refetch()} retrying={isFetching} />
       ) : rows.length === 0 ? (
         <p className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           No hay estudiantes que coincidan con los filtros.

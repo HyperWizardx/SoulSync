@@ -58,5 +58,15 @@ export function applyDeltas<K extends string>(
   return out;
 }
 
-/** Fecha ISO (YYYY-MM-DD) desplazada `days` días desde `now`. */
-export const isoDay = (now: number, days = 0) => new Date(now + days * 86_400_000).toISOString().slice(0, 10);
+// shortcut: un solo huso horario (Colombia, UTC-5, sin horario de verano); si la app sale del país, usar la zona de cada estudiante.
+const APP_UTC_OFFSET_MS = -5 * 3_600_000;
+
+/**
+ * Día del calendario en Colombia (YYYY-MM-DD) desplazado `days` días desde `now`.
+ * El servidor corre en UTC: sin el desfase, desde las 19:00 de Bogotá ya contaba el día siguiente.
+ */
+export const isoDay = (now: number, days = 0) =>
+  new Date(now + APP_UTC_OFFSET_MS + days * 86_400_000).toISOString().slice(0, 10);
+
+/** Día en Colombia de una marca de tiempo guardada (answered_at, generated_at…). Una fecha sola se deja igual. */
+export const dayOf = (timestamp: string) => (timestamp.length <= 10 ? timestamp : isoDay(Date.parse(timestamp)));

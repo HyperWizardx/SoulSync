@@ -6,7 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { REWARD_BY_RARITY, evaluateAchievements, type AchievementContext } from "@/domain/gamification/achievements";
-import { applyXp } from "@/domain/gamification/progression";
+import { applyXp, isoDay } from "@/domain/gamification/progression";
 import { WHO5_CODE } from "@/domain/wellbeing/who5";
 import { weeksWithGoal } from "@/domain/wellbeing/activity";
 import { loadActivityLogs } from "./activityRepository";
@@ -35,7 +35,7 @@ export async function buildAchievementContext(
   userId: string,
   overrides: Partial<AchievementContext> = {},
 ): Promise<AchievementContext> {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoDay(Date.now());
   const [profRes, misRes, checkRes, predRes, worldRes, invRes, scaleRes, activity, guildRes, chestRes] = await Promise.all([
     db.from("profiles").select("level,streak,daily_goal").eq("user_id", userId).maybeSingle(),
     db.from("mission_completions").select("category,is_ar,completed_date").eq("user_id", userId).limit(2000),

@@ -17,6 +17,7 @@ const EMPTY: ParticipantProfile = { ageBand: UNDISCLOSED, gender: UNDISCLOSED, s
 export function ParticipantProfileCard() {
   const { data: profile, isLoading, save, remove } = useParticipantProfile(true);
   const [editing, setEditing] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [draft, setDraft] = useState<ParticipantProfile>(EMPTY);
   if (isLoading) return null;
   const showForm = editing || !profile;
@@ -73,7 +74,15 @@ export function ParticipantProfileCard() {
           </div>
           <div className="mt-2 flex gap-3 text-xs">
             <button onClick={() => { setDraft(profile); setEditing(true); }} className="min-h-9 font-semibold text-primary">Editar</button>
-            <button onClick={() => remove.mutate()} disabled={remove.isPending} className="min-h-9 text-muted-foreground underline underline-offset-2">Borrar mi ficha</button>
+            {confirmRemove ? (
+              <span className="flex items-center gap-2">
+                <span className="text-muted-foreground">¿Borrar tu ficha?</span>
+                <button onClick={() => remove.mutate()} disabled={remove.isPending} className="min-h-9 rounded-lg bg-destructive/15 px-2.5 font-semibold text-destructive disabled:opacity-50">Sí, borrar</button>
+                <button onClick={() => setConfirmRemove(false)} className="min-h-9 px-2.5 text-muted-foreground">Cancelar</button>
+              </span>
+            ) : (
+              <button onClick={() => setConfirmRemove(true)} className="min-h-9 text-muted-foreground underline underline-offset-2">Borrar mi ficha</button>
+            )}
           </div>
         </div>
       )}

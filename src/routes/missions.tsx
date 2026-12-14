@@ -21,6 +21,7 @@ import { ArchetypeCrest } from "@/presentation/components/avatars/ArchetypeCrest
 import type { ZoneKey } from "@/domain/world/dioramas";
 import { arZoneFor } from "@/domain/world/missionZones";
 import { PageSkeleton } from "@/presentation/components/layout/PageSkeleton";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 import { Reveal } from "@/presentation/components/motion/Reveal";
 import { MISSION_BANNER_MS, emitFeedback } from "@/shared/feedback";
 import { AnimatedNumber } from "@/presentation/components/motion/AnimatedNumber";
@@ -92,7 +93,7 @@ type Filter = "todas" | TaskCategoryName;
 const CATEGORY_KEYS: TaskCategoryName[] = ["autocuidado", "reflexion", "movimiento", "social", "cognitivo", "ar"];
 
 function MissionsPage() {
-  const { user, completeMission, isLoading } = useUserStore();
+  const { user, completeMission, isLoading, loadError, retry, retrying } = useUserStore();
   const { logTask } = useWellbeing();
   const feedback = useMissionFeedback();
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
@@ -168,6 +169,13 @@ function MissionsPage() {
     ]);
     announcedAt.current = 0;
     if (!res.ok) { closeMission(); return; }
+    if (res.repeated) {
+      toast.success(`¡Buena práctica! Hoy ya ganaste la recompensa de «${m.title}». Mañana te espera otra.`, {
+        icon: <GameIcon name={m.icon} className="h-5 w-5 text-soul-gold" />,
+      });
+      closeMission();
+      return;
+    }
     // 2. Después del aviso: recompensas que el servidor otorgó de verdad (catálogo + afinidad + objetos).
     emitFeedback({ type: "reward", xp: res.gainedXp, coins: res.gainedCoins, gems: res.gainedGems });
     const bonus = res.affinity ? ` · afín a tu ${archStyle.name}` : "";
@@ -190,6 +198,7 @@ function MissionsPage() {
     closeMission();
   };
   if (isLoading) return <MobileLayout><PageSkeleton variant="missions" /></MobileLayout>;
+  if (loadError) return <MobileLayout><div className="px-4 pt-6"><ErrorState onRetry={retry} retrying={retrying} /></div></MobileLayout>;
 
   const card = (m: Mission) => (
     <MissionCard

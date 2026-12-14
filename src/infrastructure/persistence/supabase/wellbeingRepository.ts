@@ -22,6 +22,7 @@ import { RISK_COPY } from "@/domain/wellbeing/copy";
 import { TREND_COPY } from "@/domain/wellbeing/trend";
 import type { WorldState } from "@/domain/world/world";
 import { computeAura, type AuraState } from "@/domain/gamification/aura";
+import { dayOf, isoDay } from "@/domain/gamification/progression";
 import { SELFCARE_CATEGORIES, daysBetween } from "@/domain/wellbeing/features";
 
 export type ConsentState = {
@@ -61,7 +62,8 @@ export type WellbeingPayload = {
   compassParams?: TrainedParams | null;
 };
 
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+/** Hoy en Colombia (ver isoDay). */
+export const todayISO = () => isoDay(Date.now());
 
 type Db = SupabaseClient<Database>;
 
@@ -92,7 +94,8 @@ export async function addTimelineEvent(
     payload?: Record<string, unknown>;
   },
 ) {
-  await supabase.from("timeline_events").insert({
+  // Solo el servidor escribe la historia (migración 0012).
+  await (await gameWriter(supabase)).from("timeline_events").insert({
     user_id: userId,
     kind: entry.kind,
     title: entry.title,
@@ -107,7 +110,7 @@ export async function addTimelineEvent(
  */
 export async function loadWellbeing(supabase: Db, userId: string): Promise<WellbeingPayload> {
   const today = todayISO();
-  const since = new Date(Date.now() - 13 * 86_400_000).toISOString().slice(0, 10);
+  const since = isoDay(Date.now(), -13);
   const sinceTelemetry = new Date(Date.now() - 13 * 86_400_000).toISOString();
 
   const [consentRes, checkinRes, profileRes, missionRes, scaleRes, taskRes, timelineRes] =
@@ -124,7 +127,7 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
         .select("checkin_date, mood, stress, energy, social, sleep_hours, checkin_local_hour, response_seconds")
         .eq("user_id", userId)
         // 28 días: los 14 recientes alimentan las features y el resto la línea base personal.
-        .gte("checkin_date", new Date(Date.now() - 27 * 86_400_000).toISOString().slice(0, 10))
+        .gte("checkin_date", isoDay(Date.now(), -27))
         .order("checkin_date", { ascending: false }),
       supabase
         .from("profiles")
@@ -204,7 +207,7 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
 
   const who5Row = (scaleRes.data ?? []).find((s) => s.scale_code === WHO5_CODE);
   const lastScale = who5Row
-    ? { code: WHO5_CODE, raw: Number(who5Row.raw_score), max: Number(who5Row.max_score), answeredAt: String(who5Row.answered_at).slice(0, 10) }
+    ? { code: WHO5_CODE, raw: Number(who5Row.raw_score), max: Number(who5Row.max_score), answeredAt: dayOf(String(who5Row.answered_at)) }
     : null;
 
   if (!consent.accepted) {
@@ -263,7 +266,7 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
       code: s.scale_code as string,
       raw: Number(s.raw_score),
       max: Number(s.max_score),
-      answeredAt: String(s.answered_at).slice(0, 10),
+      answeredAt: dayOf(String(s.answered_at)),
     })),
     taskEvents,
   };
@@ -277,7 +280,7 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
     // Brújula activa: la entrenada si el equipo de investigación activó una; si no, la experta.
     loadActiveModel(supabase),
   ]);
-  const previousPreds = (prevPreds ?? []).filter((p) => String(p.generated_at).slice(0, 10) !== today);
+  const previousPreds = (prevPreds ?? []).filter((p) => dayOf(String(p.generated_at)) !== today);
   const prediction = model.predict(featureSet, {
     previousLevels: previousPreds.map((p) => p.risk_level as RiskLevel),
     examPeriod: isExamPeriod(today, (calendar ?? []).map((c) => ({ start: String(c.start_date), end: String(c.end_date) }))),
@@ -353,9 +356,9 @@ export async function loadWellbeing(supabase: Db, userId: string): Promise<Wellb
       .order("generated_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    const lastDay = last?.generated_at ? String(last.generated_at).slice(0, 10) : null;
+    const lastDay = last?.generated_at ? dayOf(String(last.generated_at)) : null;
     if (lastDay !== today) {
-      await supabase.from("wellbeing_predictions").insert({
+      await writer.from("wellbeing_predictions").insert({
         user_id: userId,
         model_version: prediction.modelVersion,
         feature_version: prediction.featureVersion,

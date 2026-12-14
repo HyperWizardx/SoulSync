@@ -1,6 +1,6 @@
 /** Pruebas de las reglas de progresión del dominio. */
 import { describe, expect, it } from "vitest";
-import { applyDeltas, applyXp, isEffectActive, nextStreak } from "./progression";
+import { applyDeltas, applyXp, dayOf, isEffectActive, isoDay, nextStreak } from "./progression";
 
 const base = { today: "2026-10-20", yesterday: "2026-10-19" };
 
@@ -21,6 +21,14 @@ describe("progresión", () => {
   });
   it("sin escudo un hueco reinicia la racha a 1", () => {
     expect(nextStreak({ ...base, last: "2026-10-15", streak: 4, hasShield: false }).streak).toBe(1);
+  });
+  it("el día es el de Colombia: las 19:30 de Bogotá (00:30 UTC) siguen siendo el mismo día", () => {
+    const tue1930Bogota = Date.parse("2026-10-21T00:30:00Z");
+    expect(isoDay(tue1930Bogota)).toBe("2026-10-20");
+    expect(isoDay(tue1930Bogota, -1)).toBe("2026-10-19");
+    expect(isoDay(Date.parse("2026-10-21T05:00:00Z"))).toBe("2026-10-21");
+    expect(dayOf("2026-10-21T00:30:00Z")).toBe("2026-10-20");
+    expect(dayOf("2026-10-21")).toBe("2026-10-21");
   });
   it("los atributos quedan entre 0 y 100", () => {
     expect(applyDeltas({ a: 98, b: 2 }, { a: 5, b: -5 })).toEqual({ a: 100, b: 0 });

@@ -7,6 +7,7 @@ import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { MobileLayout } from "@/presentation/components/layout/MobileLayout";
 import { BackButton } from "@/presentation/components/layout/BackButton";
 import { PageSkeleton } from "@/presentation/components/layout/PageSkeleton";
+import { ErrorState } from "@/presentation/components/common/QueryStatus";
 import { useProfileSummary, useUserStore } from "@/presentation/hooks/useUserStore";
 import {
   ACHIEVEMENTS,
@@ -40,7 +41,7 @@ const FILTERS = [
 type Filter = (typeof FILTERS)[number]["key"];
 
 function AchievementsPage() {
-  const { user, isLoading } = useUserStore();
+  const { user, isLoading, loadError, retry, retrying } = useUserStore();
   const { data: summary } = useProfileSummary();
   const [filter, setFilter] = useState<Filter>("todos");
   const unlocked = new Set(user.achievements);
@@ -56,6 +57,7 @@ function AchievementsPage() {
     filter === "todos" ? true : filter === "desbloqueados" ? unlocked.has(a.code) : !unlocked.has(a.code);
 
   if (isLoading) return <MobileLayout><PageSkeleton variant="profile" /></MobileLayout>;
+  if (loadError) return <MobileLayout><div className="px-4 pt-6"><ErrorState onRetry={retry} retrying={retrying} /></div></MobileLayout>;
 
   const renderCard = (a: Achievement) => {
     const isUnlocked = unlocked.has(a.code);

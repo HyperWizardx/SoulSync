@@ -1,5 +1,6 @@
 /** Series agregadas para los paneles de psicología e investigación. Funciones puras, sin identidad. */
 import type { StudentRow } from "./aggregate";
+import { dayOf } from "../gamification/progression";
 
 export interface DailyPoint { date: string; checkins: number; mood: number | null; stress: number | null; sleep: number | null; missions: number; }
 export interface RiskHistoryPoint { date: string; bajo: number; moderado: number; alto: number; }
@@ -45,7 +46,7 @@ export function buildDashboardSeries(input: DashboardInput): DashboardSeries {
   });
 
   const riskHistory = dates.map((date) => {
-    const p = input.predictions.filter((x) => x.generated_at.slice(0, 10) === date);
+    const p = input.predictions.filter((x) => dayOf(x.generated_at) === date);
     return { date, bajo: p.filter((x) => x.risk_level === "bajo").length, moderado: p.filter((x) => x.risk_level === "moderado").length, alto: p.filter((x) => x.risk_level === "alto").length };
   });
 

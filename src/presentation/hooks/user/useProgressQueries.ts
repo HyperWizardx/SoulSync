@@ -11,7 +11,7 @@ export function useProgressQuery() {
   const migrateFn = useServerFn(migrateLocalProgress);
   const migratedRef = useRef(false);
   const { hasSession } = useAuthSession();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["progress"],
     queryFn: () => getProgressFn(),
     staleTime: 10_000,
@@ -51,7 +51,7 @@ export function useProgressQuery() {
     }
   }, [data, migrateFn, qc]);
 
-  return { data, isLoading, hasSession };
+  return { data, isLoading, hasSession, isError, isFetching, refetch };
 }
 
 export function useProfileSummary() {

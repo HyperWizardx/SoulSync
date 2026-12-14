@@ -85,6 +85,13 @@
       "when": 1794837332226,
       "tag": "0011_server_owned_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794923732226,
+      "tag": "0012_day_claims_and_wellbeing_writes",
+      "breakpoints": true
     }
   ]
 }
