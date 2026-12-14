@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { enterGuild, exitGuild, foundGuild, getMyGuild, openGuildChest, type GuildView } from "@/service/server-functions/guild.functions";
-import { useAuthSession } from "@/presentation/components/layout/AuthSessionProvider";
+import { useAuthSession } from "@/presentation/hooks/useAuthSession";
 import { emitFeedback } from "@/shared/feedback";
 import { localToday } from "./useActivity";
 

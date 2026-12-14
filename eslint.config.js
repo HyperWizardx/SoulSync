@@ -18,9 +18,8 @@ export default tseslint.config(
       "react-refresh": reactRefresh,
     },
     rules: {
-      // shortcut: las reglas nuevas del React Compiler (react-hooks 7) quedan como aviso, no error; corregirlas antes de activar el compilador.
-      ...Object.fromEntries(Object.entries(reactHooks.configs.recommended.rules).map(([rule, level]) =>
-        [rule, rule === "react-hooks/rules-of-hooks" ? level : "warn"])),
+      // Reglas del React Compiler (react-hooks 7) con su nivel recomendado; las excepciones llevan su motivo en el código.
+      ...reactHooks.configs.recommended.rules,
       // Las rutas de TanStack exportan `Route = createFileRoute(...)({ component })`: no rompe el refresco.
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true, extraHOCs: ["createFileRoute", "createRootRoute", "createRootRouteWithContext"] }],
       "@typescript-eslint/no-unused-vars": "off",

@@ -6,11 +6,11 @@ import { Environment, Lightformer, OrbitControls, useAnimations, useGLTF } from 
 import { Box3, Group, LoopOnce, LoopRepeat, MathUtils, Vector3, type AnimationAction, type Mesh, type MeshStandardMaterial, type Object3D } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { archetypeModelKey, avatarAnimation, nextGestureDelay, pickGesture, playsOnce, type AvatarGesture } from "@/domain/identity/avatarMotion";
-import { isMotionReduced } from "@/shared/devicePrefs";
+import { useDevicePrefs } from "@/presentation/hooks/useDevicePrefs";
 import { AR_PLATFORMS, type ZoneKey } from "@/domain/world/dioramas";
 import { WORLD_KIT_URL, cloneKitPiece } from "@/presentation/components/world/worldKit";
+import { MODEL_URL } from "@/presentation/components/avatars/preloadScene";
 
-const MODEL_URL = (key: ReturnType<typeof archetypeModelKey>) => `/models/${key}.glb`;
 // facing: giro del personaje en grados elegido por el usuario (misiones AR).
 // zone: zona del Mundo en la que se ambienta la misión AR (isla bajo el personaje).
 // gestures: en reposo hace de vez en cuando un gesto breve (y uno al tocarlo), como en Inicio.
@@ -38,9 +38,11 @@ export function ArchetypeCharacter({ archetype, walking, celebrating, facing = 0
   const name = avatarAnimation({ walking, celebrating, gesture, reducedMotion });
   const startGesture = () => { const g = pickGesture(Math.random(), lastGesture.current); lastGesture.current = g; setGesture(g); };
 
+  // Si deja de poder gesticular (camina o celebra), el gesto en curso se descarta.
+  if (!canGesture && gesture) setGesture(null);
   // Gesto ocasional: tras una pausa al azar, si la pestaña está visible; si no, vuelve a esperar.
   useEffect(() => {
-    if (!canGesture) { setGesture(null); return; }
+    if (!canGesture) return;
     if (gesture) return;
     const t = setTimeout(() => (document.hidden ? setTick((n) => n + 1) : startGesture()), nextGestureDelay(Math.random()));
     return () => clearTimeout(t);
@@ -60,10 +62,13 @@ export function ArchetypeCharacter({ archetype, walking, celebrating, facing = 0
     const current = group.current.rotation.y;
     group.current.rotation.y = reducedMotion ? target : current + (target - current) * (1 - Math.exp(-8 * Math.min(delta, 0.05)));
   });
+  // three.js: las acciones de animación se configuran mutándolas; el compilador de React no puede modelarlo.
+  // eslint-disable-next-line react-hooks/immutability
   useEffect(() => {
     const action = actions[name];
     if (!action) return;
     action.reset().setLoop(playsOnce(name) ? LoopOnce : LoopRepeat, Infinity).fadeIn(0.25).play();
+    // eslint-disable-next-line react-hooks/immutability
     action.clampWhenFinished = true;
     if (reducedMotion) action.paused = true; // pose de reposo estática
     return () => { action.fadeOut(0.25); };
@@ -115,8 +120,7 @@ function ZonePlatform({ zone, facing = 0, reducedMotion }: { zone: ZoneKey; faci
 }
 
 export default function ArchetypeScene(props: Props) {
-  const [reducedMotion, setReducedMotion] = useState(false);
-  useEffect(() => { setReducedMotion(isMotionReduced()); }, []);
+  const { reduceMotion: reducedMotion } = useDevicePrefs();
   const character = <Suspense fallback={null}><ArchetypeCharacter {...props} reducedMotion={reducedMotion} /></Suspense>;
   return (
     // Con isla, la cámara mira un poco desde arriba para que se vea la loseta y sus adornos.
@@ -140,10 +144,3 @@ export default function ArchetypeScene(props: Props) {
   );
 }
 
-// Precarga (para ScenePreloader): baja el modelo antes de que se abra la pantalla que lo usa.
-export function preloadArchetype(archetype: number | null) {
-  useGLTF.preload(MODEL_URL(archetypeModelKey(archetype)));
-}
-export function preloadWorldKit() {
-  useGLTF.preload(WORLD_KIT_URL);
-}

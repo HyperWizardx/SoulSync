@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { deleteMyParticipantProfile, getParticipantProfile, saveMyParticipantProfile } from "@/service/server-functions/participant.functions";
-import { useAuthSession } from "@/presentation/components/layout/AuthSessionProvider";
+import { useAuthSession } from "@/presentation/hooks/useAuthSession";
 import type { ParticipantProfile } from "@/domain/research/participant";
 
 const KEY = ["participant-profile"];

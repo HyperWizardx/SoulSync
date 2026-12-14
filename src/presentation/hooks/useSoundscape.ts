@@ -34,23 +34,24 @@ function noiseBuffer(ctx: AudioContext, pink: boolean) {
   return buf;
 }
 
+function readSaved(): { kind?: SoundscapeKind; volume?: number } | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    return saved ? { kind: saved.kind, volume: saved.volume === undefined ? undefined : Number(saved.volume) } : null;
+  } catch { return null; }
+}
+
 export function useSoundscape() {
   const [kind, setKind] = useState<SoundscapeKind>("off");
-  const [volume, setVolume] = useState(0.5);
+  // Preferencia recordada en el dispositivo; el control solo existe dentro de misiones (en el navegador).
+  const [saved] = useState(readSaved);
+  const [volume, setVolume] = useState(saved?.volume ?? 0.5);
   const ctxRef = useRef<AudioContext | null>(null);
   const gainRef = useRef<GainNode | null>(null);
   const stopRef = useRef<(() => void) | null>(null);
 
-  // Preferencia recordada en el dispositivo (se lee tras hidratar).
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-      if (saved?.volume !== undefined) setVolume(Number(saved.volume));
-      // No se autoreproduce: el navegador exige un gesto del usuario.
-      if (saved?.kind) lastKind.current = saved.kind;
-    } catch { /* noop */ }
-  }, []);
-  const lastKind = useRef<SoundscapeKind>("off");
+  // No se autoreproduce: el navegador exige un gesto del usuario; solo se recuerda cuál era.
+  const lastKind = useRef<SoundscapeKind>(saved?.kind ?? "off");
 
   const stop = useCallback(() => {
     stopRef.current?.();

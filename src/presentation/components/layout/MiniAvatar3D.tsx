@@ -2,6 +2,7 @@
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { SceneBoundary } from "@/presentation/components/common/SceneBoundary";
+import { useIsClient } from "@/presentation/hooks/useIsClient";
 import { getArchetypeStyle } from "@/domain/identity/archetype";
 import type { ZoneKey } from "@/domain/world/dioramas";
 const ArchetypeScene = lazy(() => import("@/presentation/components/avatars/ArchetypeScene"));
@@ -38,10 +39,10 @@ export function MiniAvatar3D({
   zone = null,
   gestures = false,
 }: Props) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const [ready, setReady] = useState(false);
   const [slow, setSlow] = useState(false);
-  useEffect(() => { setMounted(true); const t = setTimeout(() => setSlow(true), 12000); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => setSlow(true), 12000); return () => clearTimeout(t); }, []);
   const style = getArchetypeStyle(archetype);
   const fallback = <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-xs text-muted-foreground"><GameIcon name={style.icon} className="h-8 w-8" style={{ color: style.accent }} /><span>Tu héroe descansa por ahora</span></div>;
 

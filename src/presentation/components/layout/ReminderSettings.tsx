@@ -1,6 +1,6 @@
 // Ajustes del recordatorio diario (Perfil): encender/apagar, hora (7:00–21:00), avisos del
 // navegador y evento de calendario para que avise cada día aunque la app esté cerrada.
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CalendarPlus, BellRing } from "lucide-react";
 import { toast } from "sonner";
 import { downloadText } from "@/shared/download";
@@ -11,21 +11,26 @@ import { localToday } from "@/presentation/hooks/useActivity";
 import { REMINDER_SLOTS, buildReminderIcs, clampReminderTime, reminderMessage } from "@/domain/wellbeing/reminders";
 
 /** "19:00" → "7:00 p. m." (como lo lee el estudiante). */
-export function formatSlot(slot: string): string {
+function formatSlot(slot: string): string {
   const [h, m] = slot.split(":").map(Number);
   return new Date(2026, 0, 1, h, m).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
 }
 
+// El permiso de avisos solo existe en el navegador; se lee sin efecto para no renderizar dos veces.
+const subscribeNone = () => () => {};
+const readPermission = (): NotificationPermission | "unsupported" => (notificationsSupported() ? Notification.permission : "unsupported");
+
 export function ReminderSettings({ archetype }: { archetype: number | null }) {
   const { prefs, setPrefs } = useDevicePrefs();
   const time = clampReminderTime(prefs.reminderTime);
-  const [permission, setPermission] = useState<NotificationPermission | "unsupported">("unsupported");
-  useEffect(() => { setPermission(notificationsSupported() ? Notification.permission : "unsupported"); }, []);
+  const current = useSyncExternalStore(subscribeNone, readPermission, () => "unsupported" as const);
+  const [answered, setAnswered] = useState<NotificationPermission | null>(null);
+  const permission = answered ?? current;
 
   const askPermission = async () => {
     if (!notificationsSupported()) return;
     const result = await Notification.requestPermission();
-    setPermission(result);
+    setAnswered(result);
     if (result === "granted") toast.success("Listo: te avisaremos también con la app en segundo plano.");
   };
 

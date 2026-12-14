@@ -26,7 +26,6 @@ export function MeditationMission({ durationSec = 120, onComplete, onClose, titl
   const STEPS = guide && guide.length > 0 ? guide : DEFAULT_STEPS;
   const [remaining, setRemaining] = useState(durationSec);
   const [paused, setPaused] = useState(false);
-  const [step, setStep] = useState(0);
   const completedRef = useRef(false);
 
   useEffect(() => {
@@ -35,20 +34,22 @@ export function MeditationMission({ durationSec = 120, onComplete, onClose, titl
     return () => clearTimeout(t);
   }, [remaining, paused]);
 
+  // El paso sale del tiempo transcurrido; al cambiar, vibra y lo lee en voz alta.
+  const step = Math.min(STEPS.length - 1, Math.floor(((durationSec - remaining) / durationSec) * STEPS.length));
+  const spokenStep = useRef(0);
   useEffect(() => {
-    const idx = Math.min(STEPS.length - 1, Math.floor(((durationSec - remaining) / durationSec) * STEPS.length));
-    if (idx !== step) {
-      setStep(idx);
+    if (step !== spokenStep.current) {
+      spokenStep.current = step;
       tap();
       try {
         if ("speechSynthesis" in window) {
-          const u = new SpeechSynthesisUtterance(STEPS[idx]);
+          const u = new SpeechSynthesisUtterance(STEPS[step]);
           u.lang = "es-ES"; u.rate = 0.9; u.volume = 0.7;
           window.speechSynthesis.speak(u);
         }
       } catch { /* noop */ }
     }
-  }, [remaining, durationSec, step, STEPS]);
+  }, [step, STEPS]);
 
   useEffect(() => {
     if (remaining <= 0 && !completedRef.current) {

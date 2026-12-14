@@ -28,7 +28,8 @@ const STEPS = 2;
 
 function CreateAvatarPage() {
   const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
+  // null = aún no escribe: se muestra el nombre que dio al registrarse (o el de Google).
+  const [typedName, setName] = useState<string | null>(null);
   const [archetype, setArchetype] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const { user, updateUser } = useUserStore();
@@ -37,12 +38,12 @@ function CreateAvatarPage() {
 
   // El nombre que dio al registrarse (o el de Google) ya viene escrito: un paso menos.
   const known = knownHeroName(user.name);
-  useEffect(() => { if (known) setName((n) => n || known); }, [known]);
+  const name = typedName ?? known ?? "";
 
   // Los 4 personajes se descargan en segundo plano: al tocar un arquetipo aparece al instante.
   useEffect(() => {
     const t = setTimeout(() => {
-      void import("@/presentation/components/avatars/ArchetypeScene").then((m) => { for (const a of [0, 1, 2, 3]) m.preloadArchetype(a); }).catch(() => {});
+      void Promise.all([import("@/presentation/components/avatars/ArchetypeScene"), import("@/presentation/components/avatars/preloadScene")]).then(([, m]) => { for (const a of [0, 1, 2, 3]) m.preloadArchetype(a); }).catch(() => {});
     }, 300);
     return () => clearTimeout(t);
   }, []);

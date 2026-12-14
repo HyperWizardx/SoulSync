@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useAddFollowUp, useAdminAccess, useStudentDetail } from "@/presentation/hooks/useAdmin";
 import { CategoryChart, ChartCard, MoodStressChart, ScoreHistoryChart, SleepChart } from "@/presentation/components/admin/DashboardCharts";
-import { PRIORITY_STYLE, followUpText } from "@/presentation/components/admin/AlertsPanel";
+import { PRIORITY_STYLE, followUpText } from "@/presentation/components/admin/alertStyles";
 import { alertFor, FOLLOW_UP_WINDOW_DAYS } from "@/domain/research/alerts";
 import { displayTimelineTitle } from "@/domain/wellbeing/copy";
 import { MissionResponses } from "@/presentation/components/admin/MissionResponses";

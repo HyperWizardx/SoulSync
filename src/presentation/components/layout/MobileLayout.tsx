@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { BottomNav } from "@/presentation/components/layout/BottomNav";
 import { PageTransition } from "@/presentation/components/motion/PageTransition";
-import { useAuthSession } from "@/presentation/components/layout/AuthSessionProvider";
+import { useAuthSession } from "@/presentation/hooks/useAuthSession";
 import { ReminderNudge } from "@/presentation/components/layout/ReminderNudge";
 
 export function MobileLayout({ children }: { children: React.ReactNode }) {

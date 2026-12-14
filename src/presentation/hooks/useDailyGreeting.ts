@@ -11,6 +11,7 @@ export function useDailyGreeting(durationMs = 2200): boolean {
     try { last = window.localStorage.getItem(KEY); } catch { /* sin almacenamiento */ }
     if (last === today) return;
     try { window.localStorage.setItem(KEY, today); } catch { /* sin almacenamiento */ }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage no existe en el servidor; ocurre una vez al día
     setGreeting(true);
     const t = setTimeout(() => setGreeting(false), durationMs);
     return () => clearTimeout(t);

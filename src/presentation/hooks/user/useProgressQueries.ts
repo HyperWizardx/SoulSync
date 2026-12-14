@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { getProgress, migrateLocalProgress, getProfileSummary, getWeeklyStats } from '@/service/server-functions/progress.functions';
-import { useAuthSession } from '@/presentation/components/layout/AuthSessionProvider';
+import { useAuthSession } from '@/presentation/hooks/useAuthSession';
 const MIGRATED_KEY = 'soulsync_migrated';
 export function useProgressQuery() {
   const qc = useQueryClient();

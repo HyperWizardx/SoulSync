@@ -60,6 +60,9 @@ function preloadMissions() {
   if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 3000 }); else setTimeout(run, 1200);
 }
 
+/** Milisegundos desde `t`. Solo en manejadores (al terminar una misión), nunca al dibujar. */
+const elapsedMs = (t: number) => Date.now() - t;
+
 const ZONE_KEYS: ZoneKey[] = ["valle", "bosque", "reino", "montana"];
 
 export const Route = createFileRoute("/missions")({
@@ -116,8 +119,10 @@ function MissionsPage() {
   const archStyle = getArchetypeStyle(user.archetype);
   const affine = (m: Mission) => isAffine(user.archetype, missionCategory(m));
   useEffect(() => { preloadMissions(); }, []);
+  // Parámetros de un solo uso en la URL: se aplican y se borran de la dirección (navigate necesita el efecto).
   useEffect(() => {
     if (!catParam) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- parámetro de URL de un solo uso
     setFilter(catParam);
     void navigate({ search: {}, replace: true });
   }, [catParam, navigate]);
@@ -125,6 +130,7 @@ function MissionsPage() {
     if (!missionParam) return;
     const m = getMissionById(missionParam);
     const allowed = m && (m.archetype === undefined || m.archetype === user.archetype);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- parámetro de URL de un solo uso
     if (m && allowed && (!m.requiredLevel || user.level >= m.requiredLevel) && !pathBlocker(m, new Set(user.pathDone))) { openMission(m); setFromZone(fromParam ?? null); }
     void navigate({ search: {}, replace: true });
   }, [missionParam, fromParam, navigate, user.level, user.pathDone, user.archetype]);
@@ -161,8 +167,8 @@ function MissionsPage() {
     // 1. Al instante: "¡Misión cumplida!" (si la misión AR no lo anunció ya) mientras se guarda.
     announce(m);
     setActive(null);
-    const durationSeconds = startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : 0;
-    const bannerLeft = Math.max(0, MISSION_BANNER_MS - (Date.now() - announcedAt.current));
+    const durationSeconds = startedAt.current ? Math.round(elapsedMs(startedAt.current) / 1000) : 0;
+    const bannerLeft = Math.max(0, MISSION_BANNER_MS - elapsedMs(announcedAt.current));
     const [res] = await Promise.all([
       completeMission(m.id, { durationSeconds, response }),
       new Promise((resolve) => setTimeout(resolve, bannerLeft)),

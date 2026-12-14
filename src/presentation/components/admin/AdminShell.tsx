@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { ShieldCheck, ArrowLeft } from "lucide-react";
 import { useAdminAccess } from "@/presentation/hooks/useAdmin";
-import { useAuthSession } from "@/presentation/components/layout/AuthSessionProvider";
+import { useAuthSession } from "@/presentation/hooks/useAuthSession";
 import { ErrorState } from "@/presentation/components/common/QueryStatus";
 
 /**

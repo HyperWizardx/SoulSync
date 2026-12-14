@@ -34,6 +34,8 @@ export function ARCompanion({ scale = 1, walking = false, celebrate = false, onT
   const avatarRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const drag = useRef<{ id: number; start: Point; moved: boolean } | null>(null);
+  // Mientras se arrastra, el héroe sigue al dedo sin la transición suave.
+  const [dragging, setDragging] = useState(false);
   const pinch = useRef<{ dist: number; angle: number; zoom: number; facing: number } | null>(null);
   const [position, setPosition] = useState({ x: 50, y: 50 });
   const [following, setFollowing] = useState(true);
@@ -62,6 +64,7 @@ export function ARCompanion({ scale = 1, walking = false, celebrate = false, onT
     const [a, b] = [...pointers.current.values()];
     pinch.current = { dist: distance(a, b), angle: angle(a, b), zoom, facing };
     drag.current = null; // un gesto de dos dedos no es arrastre ni toque
+    setDragging(false);
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -69,6 +72,7 @@ export function ARCompanion({ scale = 1, walking = false, celebrate = false, onT
     if (pointers.current.size === 1 && avatarRef.current?.contains(e.target as Node)) {
       e.currentTarget.setPointerCapture(e.pointerId);
       drag.current = { id: e.pointerId, start: { x: e.clientX, y: e.clientY }, moved: false };
+      setDragging(true);
     } else if (pointers.current.size === 2) {
       e.currentTarget.setPointerCapture(e.pointerId);
       startPinch();
@@ -101,6 +105,7 @@ export function ARCompanion({ scale = 1, walking = false, celebrate = false, onT
     const start = drag.current;
     if (!start || start.id !== e.pointerId) return;
     drag.current = null;
+    setDragging(false);
     if (!start.moved && e.type !== "pointercancel") tap();
   };
 
@@ -121,7 +126,7 @@ export function ARCompanion({ scale = 1, walking = false, celebrate = false, onT
           tabIndex={0}
           aria-label={`${tapLabel ?? `Tocar a tu ${who}`}. Flechas para mover, Q y E para girar, más y menos para el tamaño.`}
           className="absolute cursor-grab select-none rounded-full active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          style={{ left: `${position.x}%`, top: `${position.y}%`, transform: "translate(-50%, -50%)", transition: drag.current ? "none" : "left 450ms ease-out, top 450ms ease-out" }}
+          style={{ left: `${position.x}%`, top: `${position.y}%`, transform: "translate(-50%, -50%)", transition: dragging ? "none" : "left 450ms ease-out, top 450ms ease-out" }}
           onKeyDown={(e) => {
             const keys: Record<string, [number, number]> = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] };
             const delta = keys[e.key];

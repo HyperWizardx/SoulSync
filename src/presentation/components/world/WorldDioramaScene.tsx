@@ -6,7 +6,7 @@ import { OrbitControls, PerspectiveCamera, View, useGLTF } from "@react-three/dr
 import { Color, Fog, MeshStandardMaterial, type Mesh, type Object3D } from "three";
 import { DIORAMAS, hexToWorld, visiblePieces, type HexCoord, type ZoneKey } from "@/domain/world/dioramas";
 import type { WorldSeason } from "@/domain/world/world";
-import { isMotionReduced } from "@/shared/devicePrefs";
+import { useDevicePrefs } from "@/presentation/hooks/useDevicePrefs";
 import { ArchetypeCharacter } from "@/presentation/components/avatars/ArchetypeScene";
 import { WORLD_KIT_URL, cloneKitPiece } from "@/presentation/components/world/worldKit";
 
@@ -74,8 +74,7 @@ interface Props {
 }
 
 export default function WorldDioramaScene(props: Props) {
-  const [reducedMotion, setReducedMotion] = useState(false);
-  useEffect(() => { setReducedMotion(isMotionReduced()); }, []);
+  const { reduceMotion: reducedMotion } = useDevicePrefs();
   const ambience = AMBIENCE[props.season];
   return (
     <Canvas

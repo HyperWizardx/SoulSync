@@ -28,7 +28,9 @@ export function CompanionChat({ context, accent, onMood, onClose }: {
 
   const [state, setState] = useState<CompanionState>({ node: "inicio" });
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
-  const [typing, setTyping] = useState(false);
+  // El héroe escribe hasta mostrar la última línea del turno actual.
+  const [typedState, setTypedState] = useState<CompanionState | null>(null);
+  const typing = typedState !== state;
   const [support, setSupport] = useState(false);
   const nextId = useRef(0);
   const endRef = useRef<HTMLDivElement>(null);
@@ -39,11 +41,10 @@ export function CompanionChat({ context, accent, onMood, onClose }: {
     onMood(turn.mood);
     const reduced = isMotionReduced();
     const timers: ReturnType<typeof setTimeout>[] = [];
-    setTyping(true);
     turn.lines.forEach((text, i) => {
       timers.push(setTimeout(() => {
         setBubbles((b) => [...b, { id: nextId.current++, from: "heroe", text }]);
-        if (i === turn.lines.length - 1) setTyping(false);
+        if (i === turn.lines.length - 1) setTypedState(state);
       }, reduced ? 0 : TYPING_MS * (i + 1)));
     });
     return () => timers.forEach(clearTimeout);

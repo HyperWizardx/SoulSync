@@ -2,7 +2,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getRecommendations, sendMissionFeedback, type RecommendationsPayload } from "@/service/server-functions/recommendations.functions";
-import { useAuthSession } from "@/presentation/components/layout/AuthSessionProvider";
+import { useAuthSession } from "@/presentation/hooks/useAuthSession";
 
 /** reroll: 0 = las del día (estables); cada "Otras opciones" pide otra muestra. */
 export function useRecommendations(reroll = 0) {

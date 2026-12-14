@@ -3,17 +3,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
-/** Rechaza la promesa si no responde en `ms`, para que la consulta pase a estado de error. */
-export function withTimeout<T>(promise: Promise<T>, ms = 20_000): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error("La solicitud tardó demasiado")), ms);
-    promise.then(
-      (v) => { clearTimeout(t); resolve(v); },
-      (e) => { clearTimeout(t); reject(e); },
-    );
-  });
-}
-
 export function LoadingState({ onRetry, slowAfterMs = 10_000, children }: { onRetry?: () => void; slowAfterMs?: number; children?: ReactNode }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {

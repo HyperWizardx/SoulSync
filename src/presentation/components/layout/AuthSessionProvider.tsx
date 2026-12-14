@@ -1,16 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { Session } from "@supabase/supabase-js";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-
-interface AuthSessionState {
-  session: Session | null;
-  hasSession: boolean;
-  /** true únicamente hasta que se resuelve el primer getSession(). */
-  isCheckingSession: boolean;
-}
-
-const AuthSessionContext = createContext<AuthSessionState | null>(null);
+import { AuthSessionContext, type AuthSessionState } from "@/presentation/hooks/useAuthSession";
 
 /**
  * Única fuente de verdad para "¿hay sesión activa?" en toda la app.
@@ -61,12 +52,4 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
   }, [qc]);
 
   return <AuthSessionContext.Provider value={state}>{children}</AuthSessionContext.Provider>;
-}
-
-export function useAuthSession() {
-  const ctx = useContext(AuthSessionContext);
-  if (!ctx) {
-    throw new Error("useAuthSession() debe usarse dentro de <AuthSessionProvider>");
-  }
-  return ctx;
 }

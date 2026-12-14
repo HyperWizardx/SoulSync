@@ -4,6 +4,7 @@ import { Sparkles, ShieldCheck } from "lucide-react";
 import type { CheckinRecord, RiskLevel, WellbeingPrediction } from "@/domain/wellbeing/types";
 import { SAFETY_FLAG_COPY } from "@/domain/wellbeing/decision";
 import { suggestMissions } from "@/domain/wellbeing/recommendations";
+import { isoDay } from "@/domain/gamification/progression";
 import { MoodStressChart } from "@/presentation/components/admin/DashboardCharts";
 
 const LEVEL_LABEL: Record<RiskLevel, string> = { bajo: "en calma", moderado: "atenta", alto: "en alerta", insuficiente: "por calibrar" };
@@ -16,7 +17,8 @@ export function InsightPanel({ prediction, previous, checkins }: {
   checkins: CheckinRecord[];
 }) {
   const suggestions = suggestMissions(prediction.explanation);
-  const cutoff = new Date(Date.now() - 13 * 86_400_000).toISOString().slice(0, 10);
+  // Los 14 días (de Colombia) que usó esta lectura de la brújula.
+  const cutoff = isoDay(Date.parse(prediction.generatedAt), -13);
   const series = [...checkins].filter((c) => c.date >= cutoff).sort((a, b) => a.date.localeCompare(b.date));
   const delta = prediction.score !== null && previous?.score != null ? Math.round((prediction.score - previous.score) * 100) : null;
 

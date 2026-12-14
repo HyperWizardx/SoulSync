@@ -22,8 +22,9 @@ export function ARWalkMission({ goal = 30, onComplete, onAchieved, onClose, zone
   const [motionOk, setMotionOk] = useState<boolean | null>(null);
   const lastPeakRef = useRef(0);
   const completedRef = useRef(false);
-  const [walking, setWalking] = useState(false);
-  const walkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Camina mientras llegan pasos; tras 1,4 s sin pasos nuevos vuelve al reposo.
+  const [restedAt, setRestedAt] = useState(0);
+  const walking = steps > restedAt;
 
   // Cámara
   useEffect(() => {
@@ -58,10 +59,8 @@ export function ARWalkMission({ goal = 30, onComplete, onAchieved, onClose, zone
   // El avatar camina al recibir un paso, conservando su ubicación relativa a la cámara.
   useEffect(() => {
     if (!steps) return;
-    setWalking(true);
-    if (walkTimer.current) clearTimeout(walkTimer.current);
-    walkTimer.current = setTimeout(() => setWalking(false), 1400);
-    return () => { if (walkTimer.current) clearTimeout(walkTimer.current); };
+    const t = setTimeout(() => setRestedAt(steps), 1400);
+    return () => clearTimeout(t);
   }, [steps]);
 
   useEffect(() => {

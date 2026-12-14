@@ -4,7 +4,7 @@
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useAuthSession } from "@/presentation/components/layout/AuthSessionProvider";
+import { useAuthSession } from "@/presentation/hooks/useAuthSession";
 import { AdventureBackdrop } from "@/presentation/components/layout/AdventureBackdrop";
 import { WorldDiorama } from "@/presentation/components/world/WorldDiorama";
 import { zoneInfo } from "@/domain/world/world";

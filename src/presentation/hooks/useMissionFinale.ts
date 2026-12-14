@@ -7,7 +7,7 @@ import { AVATAR_CELEBRATION_MS, MISSION_BANNER_MS } from "@/shared/feedback";
 export function useMissionFinale(done: boolean, onComplete: () => void, onAchieved?: () => void): boolean {
   const [celebrate, setCelebrate] = useState(false);
   const callbacks = useRef({ onComplete, onAchieved });
-  callbacks.current = { onComplete, onAchieved };
+  useEffect(() => { callbacks.current = { onComplete, onAchieved }; });
 
   useEffect(() => {
     if (!done) return;

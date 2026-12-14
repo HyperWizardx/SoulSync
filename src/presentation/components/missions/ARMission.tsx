@@ -13,23 +13,23 @@ interface Props {
   zone?: ZoneKey | null; // zona del Mundo en la que se ambienta la misión
 }
 
+const NO_CAMERA = "Sin cámara: tu héroe te acompaña en su mundo.";
+
 /** Host: pide cámara, muestra stream a pantalla completa con overlay AR */
 export function ARMissionHost({ title, children, onClose, zone = null }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [requesting, setRequesting] = useState(true);
+  // La misión solo se abre en el navegador: sin cámara se sabe desde el primer render.
+  const cameraSupported = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+  const [error, setError] = useState<string | null>(cameraSupported ? null : NO_CAMERA);
+  const [requesting, setRequesting] = useState(cameraSupported);
 
   // 1) Pedir cámara una sola vez
   useEffect(() => {
     let active = true;
     let acquired: MediaStream | null = null;
 
-    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setError("Sin cámara: tu héroe te acompaña en su mundo.");
-      setRequesting(false);
-      return;
-    }
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) return;
 
     (async () => {
       try {
@@ -46,7 +46,7 @@ export function ARMissionHost({ title, children, onClose, zone = null }: Props) 
       } catch (e) {
         // El navegador da mensajes técnicos en inglés ("Requested device not found"): se usa el tipo de error.
         const denied = e instanceof Error && e.name === "NotAllowedError";
-        setError(denied ? "Sin permiso de cámara: tu héroe te acompaña en su mundo. Actívalo en tu navegador para verlo en el tuyo." : "Sin cámara: tu héroe te acompaña en su mundo.");
+        setError(denied ? "Sin permiso de cámara: tu héroe te acompaña en su mundo. Actívalo en tu navegador para verlo en el tuyo." : NO_CAMERA);
       } finally {
         if (active) setRequesting(false);
       }
@@ -84,7 +84,7 @@ export function ARMissionHost({ title, children, onClose, zone = null }: Props) 
       )}
       {!stream && (
         <p role="status" className="absolute inset-x-0 top-24 z-20 mx-auto w-fit max-w-[90%] rounded-full bg-card/90 px-3 py-1.5 text-center text-xs text-muted-foreground backdrop-blur-sm">
-          {requesting ? "Buscando tu cámara…" : error ?? "Sin cámara: tu héroe te acompaña en su mundo."}
+          {requesting ? "Buscando tu cámara…" : error ?? NO_CAMERA}
         </p>
       )}
 

@@ -9,7 +9,8 @@ const whenIdle = (task: () => void) => {
   if (w.requestIdleCallback) w.requestIdleCallback(task, { timeout: 4000 });
   else setTimeout(task, 1500);
 };
-const loadScene = () => import("@/presentation/components/avatars/ArchetypeScene");
+// Baja el código de la escena y los modelos; la precarga vive aparte para que la escena solo exporte el componente.
+const loadScene = () => Promise.all([import("@/presentation/components/avatars/ArchetypeScene"), import("@/presentation/components/avatars/preloadScene")]).then(([, m]) => m);
 
 export function ScenePreloader() {
   const { user } = useUserStore();

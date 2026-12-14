@@ -58,6 +58,7 @@ function WorldPage() {
   useEffect(() => {
     if (!zoneParam || !world) return;
     const target = world.zones.find((z) => z.key === zoneParam);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- parámetro de URL de un solo uso, cuando ya cargó el Mundo
     if (target) setZoneKey(target.key);
     void navigate({ search: {}, replace: true });
   }, [zoneParam, world, navigate]);

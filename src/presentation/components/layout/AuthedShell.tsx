@@ -3,7 +3,7 @@ import { OnboardingGate } from "@/presentation/components/layout/OnboardingGate"
 import { OnboardingTour } from "@/presentation/components/layout/OnboardingTour";
 import { FeedbackHost } from "@/presentation/components/layout/FeedbackHost";
 import { ScenePreloader } from "@/presentation/components/layout/ScenePreloader";
-import { useAuthSession } from "@/presentation/components/layout/AuthSessionProvider";
+import { useAuthSession } from "@/presentation/hooks/useAuthSession";
 
 /**
  * Solo monta los componentes que dependen de datos del usuario (y por tanto
