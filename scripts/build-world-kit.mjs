@@ -1,10 +1,10 @@
 // Junta las piezas del KayKit Medieval Hexagon Pack (CC0) que usan los dioramas del Mundo
-// en un único GLB (public/models/world-kit.glb): un nodo raíz por pieza, una sola textura.
+// en un único GLB (src/assets/models/world-kit.glb): un nodo raíz por pieza, una sola textura.
 // Requiere: npm i -D @gltf-transform/core@4 @gltf-transform/functions@4 @gltf-transform/extensions@4 meshoptimizer (solo para regenerarlo).
 // Se comprime con cuantización + meshopt; useGLTF de drei trae el decodificador.
 // Las UV se cuantizan a 16 bits: la textura es una paleta y con menos precisión el pasto toma el color vecino.
 // Origen: https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 (Assets/gltf).
-// Uso: node scripts/build-world-kit.mjs <carpeta_con_los_.gltf> public/models/world-kit.glb
+// Uso: node scripts/build-world-kit.mjs <carpeta_con_los_.gltf> src/assets/models/world-kit.glb
 import { NodeIO, getBounds } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";

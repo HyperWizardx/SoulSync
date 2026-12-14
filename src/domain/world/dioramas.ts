@@ -1,5 +1,5 @@
 // Dioramas medievales de las zonas del Mundo (piezas del KayKit Medieval Hexagon Pack, CC0,
-// reunidas en public/models/world-kit.glb). Datos puros: qué pieza va en cada casilla
+// reunidas en src/assets/models/world-kit.glb). Datos puros: qué pieza va en cada casilla
 // hexagonal y desde qué porcentaje de progreso de la zona aparece.
 
 export type ZoneKey = "valle" | "bosque" | "reino" | "montana";

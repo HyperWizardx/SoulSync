@@ -21,7 +21,7 @@ export function archetypeModelKey(archetype: number | null | undefined) {
   return (["warrior", "barbarian", "explorer", "sage"] as const)[archetype ?? -1] ?? "explorer";
 }
 
-// Nombres de las animaciones incluidas en los modelos KayKit recortados (public/models).
+// Nombres de las animaciones incluidas en los modelos KayKit recortados (src/assets/models).
 // Wave, Hop y Signature son gestos breves; Signature es el propio de cada arquetipo
 // (Caballero alza el escudo, Bárbaro gira el hacha, Pícaro recarga la ballesta, Mago alza la mano).
 export type AvatarGesture = "Wave" | "Hop" | "Signature";

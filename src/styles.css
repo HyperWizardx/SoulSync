@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Fuentes servidas desde la app (no desde Google): sin conexión extra ni CSS que bloquee el primer dibujo. */
+@import "@fontsource-variable/nunito";
+@import "@fontsource-variable/cinzel";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -68,13 +71,13 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Nunito Variable', sans-serif;
   }
 }
 
 @layer utilities {
   .font-cinzel {
-    font-family: 'Cinzel', serif;
+    font-family: 'Cinzel Variable', serif;
   }
 
 

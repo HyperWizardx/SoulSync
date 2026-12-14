@@ -7,7 +7,7 @@ import { Color, Fog, MeshStandardMaterial, type Mesh, type Object3D } from "thre
 import { DIORAMAS, hexToWorld, visiblePieces, type HexCoord, type ZoneKey } from "@/domain/world/dioramas";
 import type { WorldSeason } from "@/domain/world/world";
 import { useDevicePrefs } from "@/presentation/hooks/useDevicePrefs";
-import { ArchetypeCharacter } from "@/presentation/components/avatars/ArchetypeScene";
+import { ArchetypeCharacter, PauseOffscreen } from "@/presentation/components/avatars/ArchetypeScene";
 import { WORLD_KIT_URL, cloneKitPiece } from "@/presentation/components/world/worldKit";
 
 
@@ -87,6 +87,7 @@ export default function WorldDioramaScene(props: Props) {
         scene.fog = ambience.fog ? new Fog(new Color(ambience.fog[0]), ambience.fog[1], ambience.fog[2]) : null;
       }}
     >
+      {(props.interactive || props.showHero) && <PauseOffscreen />}
       <Suspense fallback={null}><Diorama {...props} /></Suspense>
       {props.interactive && (
         <OrbitControls enablePan={false} enableZoom={false} target={[0, 0.3, 0]} autoRotate={!reducedMotion} autoRotateSpeed={0.6} minPolarAngle={Math.PI / 5} maxPolarAngle={Math.PI / 2.6} />

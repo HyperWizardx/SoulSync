@@ -1,7 +1,7 @@
 // Renderiza una copia independiente del personaje medieval del arquetipo y reproduce
 // sus animaciones reales (reposo, caminar, celebrar y gestos ocasionales). Modelos: KayKit Adventurers (CC0).
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
 import { Box3, Group, LoopOnce, LoopRepeat, MathUtils, Vector3, type AnimationAction, type Mesh, type MeshStandardMaterial, type Object3D } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -119,12 +119,24 @@ function ZonePlatform({ zone, facing = 0, reducedMotion }: { zone: ZoneKey; faci
   );
 }
 
+/** Deja de dibujar mientras el lienzo está fuera de pantalla (al desplazarse) y sigue animando al volver: ahorra batería sin perder calidad. */
+export function PauseOffscreen() {
+  const { gl, setFrameloop } = useThree();
+  useEffect(() => {
+    const io = new IntersectionObserver(([entry]) => setFrameloop(entry.isIntersecting ? "always" : "never"));
+    io.observe(gl.domElement);
+    return () => io.disconnect();
+  }, [gl, setFrameloop]);
+  return null;
+}
+
 export default function ArchetypeScene(props: Props) {
   const { reduceMotion: reducedMotion } = useDevicePrefs();
   const character = <Suspense fallback={null}><ArchetypeCharacter {...props} reducedMotion={reducedMotion} /></Suspense>;
   return (
     // Con isla, la cámara mira un poco desde arriba para que se vea la loseta y sus adornos.
     <Canvas camera={{ position: props.zone ? [0, 1.9, 4.4] : [0, 0.3, 4.7], fov: 34 }} dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} onCreated={({ gl }) => { gl.toneMappingExposure = props.exposure ?? 1.15; }}>
+      <PauseOffscreen />
       <ambientLight intensity={1.2} />
       <directionalLight position={[3, 5, 4]} intensity={2} />
       <Environment resolution={64}>
