@@ -3,6 +3,7 @@ ALTER POLICY "authenticated read model versions" ON public.model_versions TO aut
 ALTER POLICY "Usuarios autenticados leen calendario" ON public.academic_calendar TO authenticated USING ((select public.is_admin((select auth.uid()))));
 DROP POLICY IF EXISTS "psychologists read mission responses" ON public.mission_responses;
 DROP POLICY IF EXISTS "users read own mission responses" ON public.mission_responses;
+DROP POLICY IF EXISTS "owners or consented psychology read mission responses" ON public.mission_responses;
 CREATE POLICY "owners or consented psychology read mission responses" ON public.mission_responses FOR SELECT TO authenticated USING (
  user_id = (select auth.uid()) OR (
   (select public.has_role((select auth.uid()), 'psicologo')) AND

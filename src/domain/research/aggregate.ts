@@ -113,7 +113,7 @@ export function toCsv(headers: string[], rows: (string | number | null)[][]): st
   const escape = (v: string | number | null) => {
     const raw = v === null || v === undefined ? "" : String(v);
     // El prefijo se aplica a texto, no a números negativos legítimos.
-    const s = typeof v === "string" && /^[\s\u0000-\u001f\u007f]*[=+@-]/.test(raw) ? `'${raw}` : raw;
+    const s = typeof v === "string" && /^[\s\p{Cc}]*[=+@-]/u.test(raw) ? `'${raw}` : raw;
     return /[",\r\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return [headers.map(escape).join(","), ...rows.map((r) => r.map(escape).join(","))].join("\n");
