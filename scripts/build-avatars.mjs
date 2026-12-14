@@ -1,7 +1,7 @@
 // Requiere: npm i -D @gltf-transform/core@4 @gltf-transform/functions@4 @gltf-transform/extensions@4 meshoptimizer (solo para regenerar los modelos).
 // Se comprimen con cuantización (UV a 16 bits por la textura de paleta) + meshopt; useGLTF de drei trae el decodificador.
 // Origen: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (Characters/gltf, CC0).
-// Ejemplo: node scripts/build-avatars.mjs <carpeta_kaykit> src/assets/models
+// Ejemplo: node scripts/build-avatars.mjs <carpeta_kaykit> src/assets/models (escribe <nombre>.glb.gz)
 // Recorta los personajes KayKit (CC0) a lo que usa SoulSync: un set de accesorios
 // por arquetipo y solo las animaciones necesarias.
 // Uso: node build-avatars.mjs <carpeta_origen> <carpeta_destino>
@@ -9,7 +9,8 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";
 import { prune, dedup, resample, quantize, meshopt } from "@gltf-transform/functions";
-import { statSync } from "node:fs";
+import { statSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 
 const [, , srcDir, outDir] = process.argv;
 const ANIMS = ["Idle", "Walking_A", "Cheer"];
@@ -49,7 +50,8 @@ for (const spec of SPECS) {
   // Algunas muestras de animaciones descartadas quedan huérfanas: se eliminan explícitamente.
   for (const acc of root.listAccessors()) if (acc.listParents().every((p) => p === root)) acc.dispose();
   await doc.transform(prune(), quantize({ quantizeTexcoord: 16 }), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
-  await io.write(`${outDir}/${spec.out}`, doc);
+  // Con gzip propio: Cloudflare no comprime .glb (models.ts lo descomprime en el navegador).
+  writeFileSync(`${outDir}/${spec.out}.gz`, gzipSync(await io.writeBinary(doc), { level: 9 }));
   const kept = root.listNodes().filter((n) => n.getMesh()).map((n) => n.getName());
-  console.log(spec.out, Math.round(statSync(`${outDir}/${spec.out}`).size / 1024) + " KB", kept.join(","), root.listAnimations().map((a) => a.getName()).join(","));
+  console.log(spec.out, Math.round(statSync(`${outDir}/${spec.out}.gz`).size / 1024) + " KB", kept.join(","), root.listAnimations().map((a) => a.getName()).join(","));
 }

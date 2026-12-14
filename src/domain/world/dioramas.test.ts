@@ -1,11 +1,12 @@
 // Verifica los dioramas del Mundo: casillas válidas, aparición por progreso y piezas presentes en el kit 3D.
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { AR_PLATFORMS, DIORAMAS, HERO_RADIUS, MODEL_RADIUS, dioramaModels, hexToWorld, visiblePieces } from "./dioramas";
 import { deriveWorldState } from "./world";
 
 const kitNodeNames = () => {
-  const glb = readFileSync("src/assets/models/world-kit.glb");
+  const glb = gunzipSync(readFileSync("src/assets/models/world-kit.glb.gz"));
   const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString("utf8"));
   return new Set<string>(json.scenes[0].nodes.map((i: number) => json.nodes[i].name));
 };

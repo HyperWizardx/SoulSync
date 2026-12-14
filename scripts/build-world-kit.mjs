@@ -1,15 +1,16 @@
 // Junta las piezas del KayKit Medieval Hexagon Pack (CC0) que usan los dioramas del Mundo
-// en un único GLB (src/assets/models/world-kit.glb): un nodo raíz por pieza, una sola textura.
+// en un único GLB (src/assets/models/world-kit.glb.gz): un nodo raíz por pieza, una sola textura.
 // Requiere: npm i -D @gltf-transform/core@4 @gltf-transform/functions@4 @gltf-transform/extensions@4 meshoptimizer (solo para regenerarlo).
 // Se comprime con cuantización + meshopt; useGLTF de drei trae el decodificador.
 // Las UV se cuantizan a 16 bits: la textura es una paleta y con menos precisión el pasto toma el color vecino.
 // Origen: https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 (Assets/gltf).
-// Uso: node scripts/build-world-kit.mjs <carpeta_con_los_.gltf> src/assets/models/world-kit.glb
+// Uso: node scripts/build-world-kit.mjs <carpeta_con_los_.gltf> src/assets/models/world-kit.glb.gz
 import { NodeIO, getBounds } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";
 import { dedup, mergeDocuments, meshopt, prune, quantize, weld, unpartition } from "@gltf-transform/functions";
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 
 const [, , srcDir, outFile] = process.argv;
 await MeshoptEncoder.ready;
@@ -38,6 +39,7 @@ for (const n of scene.listChildren().filter((c) => /^hex_grass$|castle/.test(c.g
   console.log(n.getName(), "min", b.min.map((v) => v.toFixed(2)).join(","), "max", b.max.map((v) => v.toFixed(2)).join(","));
 }
 await target.transform(dedup(), weld(), unpartition(), prune(), quantize({ quantizeTexcoord: 16 }), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
-await io.write(outFile, target);
+// Con gzip propio: Cloudflare no comprime .glb (models.ts lo descomprime en el navegador).
+writeFileSync(outFile, gzipSync(await io.writeBinary(target), { level: 9 }));
 
 console.log("world-kit:", Math.round(statSync(outFile).size / 1024), "KB,", scene.listChildren().length, "piezas, texturas:", root.listTextures().length);

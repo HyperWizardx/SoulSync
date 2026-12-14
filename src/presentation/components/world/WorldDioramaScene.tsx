@@ -2,12 +2,13 @@
 // que aparecen con el progreso, luz y niebla según la estación y, opcionalmente, el personaje.
 import { Suspense, useEffect, useMemo, useState, type RefObject } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { OrbitControls, PerspectiveCamera, View, useGLTF } from "@react-three/drei";
+import { OrbitControls, PerspectiveCamera, View } from "@react-three/drei";
 import { Color, Fog, MeshStandardMaterial, type Mesh, type Object3D } from "three";
 import { DIORAMAS, hexToWorld, visiblePieces, type HexCoord, type ZoneKey } from "@/domain/world/dioramas";
 import type { WorldSeason } from "@/domain/world/world";
 import { useDevicePrefs } from "@/presentation/hooks/useDevicePrefs";
 import { ArchetypeCharacter, PauseOffscreen } from "@/presentation/components/avatars/ArchetypeScene";
+import { useModel } from "@/presentation/components/avatars/models";
 import { WORLD_KIT_URL, cloneKitPiece } from "@/presentation/components/world/worldKit";
 
 
@@ -39,7 +40,7 @@ function Clouds({ kit, count }: { kit: Object3D; count: number }) {
 }
 
 function Diorama({ zone, progress, unlocked, season, archetype, showHero, onReady, greyed = false }: Props & { greyed?: boolean }) {
-  const { scene } = useGLTF(WORLD_KIT_URL);
+  const { scene } = useModel(WORLD_KIT_URL);
   const layout = DIORAMAS[zone];
   const pieces = visiblePieces(layout, progress, unlocked);
   const ambience = AMBIENCE[season];

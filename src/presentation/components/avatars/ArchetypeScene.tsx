@@ -2,14 +2,14 @@
 // sus animaciones reales (reposo, caminar, celebrar y gestos ocasionales). Modelos: KayKit Adventurers (CC0).
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
+import { Environment, Lightformer, OrbitControls, useAnimations } from "@react-three/drei";
 import { Box3, Group, LoopOnce, LoopRepeat, MathUtils, Vector3, type AnimationAction, type Mesh, type MeshStandardMaterial, type Object3D } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { archetypeModelKey, avatarAnimation, nextGestureDelay, pickGesture, playsOnce, type AvatarGesture } from "@/domain/identity/avatarMotion";
 import { useDevicePrefs } from "@/presentation/hooks/useDevicePrefs";
 import { AR_PLATFORMS, type ZoneKey } from "@/domain/world/dioramas";
 import { WORLD_KIT_URL, cloneKitPiece } from "@/presentation/components/world/worldKit";
-import { MODEL_URL } from "@/presentation/components/avatars/preloadScene";
+import { MODEL_URL, useModel } from "@/presentation/components/avatars/models";
 
 // facing: giro del personaje en grados elegido por el usuario (misiones AR).
 // zone: zona del Mundo en la que se ambienta la misión AR (isla bajo el personaje).
@@ -18,7 +18,7 @@ interface Props { archetype?: number | null; rotate?: boolean; interactive?: boo
 
 // También lo usan los dioramas del Mundo para colocar al personaje dentro de la zona.
 export function ArchetypeCharacter({ archetype, walking, celebrating, facing = 0, gestures = false, reducedMotion, onReady }: Props & { reducedMotion: boolean }) {
-  const { scene, animations } = useGLTF(MODEL_URL(archetypeModelKey(archetype)));
+  const { scene, animations } = useModel(MODEL_URL(archetypeModelKey(archetype)));
   const group = useRef<Group>(null);
   const character = useMemo(() => {
     const copy = clone(scene);
@@ -99,7 +99,7 @@ function softenLighting(object: Object3D | null) {
 }
 
 function ZonePlatform({ zone, facing = 0, reducedMotion }: { zone: ZoneKey; facing?: number; reducedMotion: boolean }) {
-  const { scene } = useGLTF(WORLD_KIT_URL);
+  const { scene } = useModel(WORLD_KIT_URL);
   const group = useRef<Group>(null);
   const platform = AR_PLATFORMS[zone];
   const objects = useMemo(

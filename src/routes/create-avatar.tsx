@@ -43,7 +43,7 @@ function CreateAvatarPage() {
   // Los 4 personajes se descargan en segundo plano: al tocar un arquetipo aparece al instante.
   useEffect(() => {
     const t = setTimeout(() => {
-      void Promise.all([import("@/presentation/components/avatars/ArchetypeScene"), import("@/presentation/components/avatars/preloadScene")]).then(([, m]) => { for (const a of [0, 1, 2, 3]) m.preloadArchetype(a); }).catch(() => {});
+      void Promise.all([import("@/presentation/components/avatars/ArchetypeScene"), import("@/presentation/components/avatars/models")]).then(([, m]) => { for (const a of [0, 1, 2, 3]) m.preloadArchetype(a); }).catch(() => {});
     }, 300);
     return () => clearTimeout(t);
   }, []);
