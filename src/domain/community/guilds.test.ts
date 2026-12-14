@@ -2,15 +2,16 @@
 import { describe, expect, it } from "vitest";
 import {
   GUILD_CODE_ALPHABET, WEEKLY_CHALLENGES, canClaimChest, challengeTarget, cleanGuildName, guildProgress,
-  isValidGuildCode, normalizeGuildCode, weeklyChallenge,
+  formatGuildCode, isValidGuildCode, normalizeGuildCode, weeklyChallenge,
 } from "./guilds";
 
 describe("códigos y nombres", () => {
   it("normaliza y valida el código", () => {
-    expect(normalizeGuildCode(" ab3-k9 x ")).toBe("AB3K9X");
-    expect(isValidGuildCode("AB3K9X")).toBe(true);
-    expect(isValidGuildCode("AB3K9")).toBe(false);
-    expect(isValidGuildCode("AB3K9O")).toBe(false); // la O se confunde con el 0
+    expect(normalizeGuildCode(" ab3k-9xcd-efgh-jkmn ")).toBe("AB3K9XCDEFGHJKMN");
+    expect(isValidGuildCode("AB3K9XCDEFGHJKMN")).toBe(true);
+    expect(isValidGuildCode("AB3K9X")).toBe(false); // los códigos cortos de antes ya no sirven
+    expect(isValidGuildCode("AB3K9XCDEFGHJKMO")).toBe(false); // la O se confunde con el 0
+    expect(formatGuildCode("AB3K9XCDEFGHJKMN")).toBe("AB3K-9XCD-EFGH-JKMN");
     expect(GUILD_CODE_ALPHABET).not.toMatch(/[IL01O]/);
   });
   it("limpia el nombre y rechaza los inválidos", () => {

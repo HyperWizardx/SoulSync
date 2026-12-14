@@ -41,10 +41,10 @@ export const foundGuild = createServerFn({ method: "POST" })
 
 export const enterGuild = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ today: localDate, code: z.string().max(20) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ today: localDate, code: z.string().max(40) }).parse(d))
   .handler(async ({ data, context }): Promise<GuildPayload> => {
     const code = normalizeGuildCode(data.code);
-    if (!isValidGuildCode(code)) throw new Error("El código tiene 6 letras y números. Revísalo e intenta de nuevo.");
+    if (!isValidGuildCode(code)) throw new Error("El código tiene 16 letras y números. Revísalo e intenta de nuevo.");
     await joinGuild(context.supabase, code);
     const [guild, unlockedAchievements] = await Promise.all([
       loadGuild(context.supabase, context.userId, data.today),

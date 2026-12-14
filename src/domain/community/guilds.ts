@@ -15,7 +15,13 @@ export const GUILD_CHEST = { xp: 0, coins: 60, gems: 2 } as const;
 
 /** Alfabeto de códigos sin caracteres ambiguos (sin I, L, O, 0 ni 1). */
 export const GUILD_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-export const GUILD_CODE_LENGTH = 6;
+/** 16 caracteres generados con azar criptográfico (~79 bits): imposibles de adivinar. */
+export const GUILD_CODE_LENGTH = 16;
+
+/** Muestra el código en grupos de 4 (ABCD-EFGH-…) para leerlo y dictarlo mejor. */
+export function formatGuildCode(code: string): string {
+  return code.match(/.{1,4}/g)?.join('-') ?? code;
+}
 
 /** Normaliza lo que escribe el estudiante: mayúsculas, sin espacios ni guiones. */
 export function normalizeGuildCode(input: string): string {

@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { Check, Copy, LogOut, Share2, Users } from "lucide-react";
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { useGuild } from "@/presentation/hooks/useGuild";
-import { GUILD_CHEST, GUILD_EMBLEMS, GUILD_MAX, MISSIONS_PER_MEMBER } from "@/domain/community/guilds";
+import { GUILD_CHEST, GUILD_CODE_LENGTH, GUILD_EMBLEMS, GUILD_MAX, MISSIONS_PER_MEMBER, formatGuildCode } from "@/domain/community/guilds";
 import { CATEGORY_LABEL, getArchetypeStyle, isAffine } from "@/domain/identity/archetype";
 import type { GuildView } from "@/service/server-functions/guild.functions";
 
@@ -62,15 +62,15 @@ function NoGuild() {
       {mode === "unirse" ? (
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); join.mutate(code); }}>
           <input
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
-            placeholder="CÓDIGO"
+            value={formatGuildCode(code)}
+            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, GUILD_CODE_LENGTH))}
+            placeholder="XXXX-XXXX-XXXX-XXXX"
             aria-label="Código del gremio"
             autoCapitalize="characters"
             autoComplete="off"
-            className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-center font-mono text-lg tracking-[0.35em] text-foreground outline-none focus:border-primary"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-center font-mono text-sm tracking-wider text-foreground outline-none focus:border-primary"
           />
-          <button disabled={busy || code.length !== 6} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+          <button disabled={busy || code.length !== GUILD_CODE_LENGTH} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">
             Unirme
           </button>
         </form>
@@ -113,10 +113,10 @@ function GuildCard({ guild, archetype }: { guild: GuildView; archetype: number |
   const archName = getArchetypeStyle(archetype).name;
 
   const invite = async () => {
-    const text = `Únete a mi gremio "${guild.name}" en SoulSync con el código ${guild.code}`;
+    const text = `Únete a mi gremio "${guild.name}" en SoulSync con el código ${formatGuildCode(guild.code)}`;
     try {
       if (navigator.share) { await navigator.share({ title: "Mi gremio en SoulSync", text }); return; }
-      await navigator.clipboard.writeText(guild.code);
+      await navigator.clipboard.writeText(formatGuildCode(guild.code));
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch { /* el usuario canceló */ }
@@ -131,8 +131,8 @@ function GuildCard({ guild, archetype }: { guild: GuildView; archetype: number |
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-cinzel text-lg font-bold text-foreground">{guild.name}</p>
-          <button onClick={invite} className="mt-0.5 flex min-h-8 items-center gap-1.5 rounded-lg text-xs text-muted-foreground" aria-label={`Invitar con el código ${guild.code}`}>
-            Código <span className="font-mono font-semibold tracking-widest text-foreground">{guild.code}</span>
+          <button onClick={invite} className="mt-0.5 flex min-h-8 items-center gap-1.5 rounded-lg text-xs text-muted-foreground" aria-label={`Invitar con el código ${formatGuildCode(guild.code)}`}>
+            Código <span className="font-mono font-semibold text-foreground">{formatGuildCode(guild.code)}</span>
             {copied ? <Check className="h-3.5 w-3.5 text-soul-teal" aria-hidden /> : typeof navigator !== "undefined" && "share" in navigator ? <Share2 className="h-3.5 w-3.5 text-primary" aria-hidden /> : <Copy className="h-3.5 w-3.5 text-primary" aria-hidden />}
           </button>
         </div>

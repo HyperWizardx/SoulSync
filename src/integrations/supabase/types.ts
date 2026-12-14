@@ -962,6 +962,7 @@ export type Database = {
       join_guild: { Args: { _code: string }; Returns: string }
       leave_guild: { Args: Record<PropertyKey, never>; Returns: undefined }
       my_guild_id: { Args: Record<PropertyKey, never>; Returns: string }
+      new_guild_code: { Args: Record<PropertyKey, never>; Returns: string }
       save_compass_version: {
         Args: {
           _description: string
