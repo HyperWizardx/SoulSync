@@ -126,7 +126,7 @@ export function ARWalkMission({ goal = 30, onComplete, onAchieved, onClose, zone
         </div>
         {motionOk === null && <Button className="mt-3 w-full" onClick={enableMotion}><Footprints className="h-4 w-4" />Activar sensor de pasos</Button>}
         {motionOk === false && <p className="mt-2 text-xs text-soul-gold">Sensor no disponible. Registro manual de pasos.</p>}
-        {cameraOk === false && <p className="mt-2 text-xs text-muted-foreground">Sin cámara. Caminata sin vista AR.</p>}
+        {cameraOk === false && <p className="mt-2 text-xs text-muted-foreground">Sin cámara: tu héroe camina contigo en su mundo.</p>}
       </div>
       <ARCompanion walking={walking} celebrate={celebrate} zone={zone} />
       <div className="relative z-10 mx-4 mb-6 rounded-lg bg-card/90 p-3 text-center backdrop-blur-sm">

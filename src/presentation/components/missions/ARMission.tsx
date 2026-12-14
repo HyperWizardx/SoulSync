@@ -1,6 +1,6 @@
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { useEffect, useRef, useState } from "react";
-import { X, Camera as CameraIcon } from "lucide-react";
+import { X } from "lucide-react";
 import { ARCompanion } from "@/presentation/components/missions/ARCompanion";
 import { ZONE_ACCENT, type ZoneKey } from "@/domain/world/dioramas";
 import { zoneInfo } from "@/domain/world/world";
@@ -26,7 +26,7 @@ export function ARMissionHost({ title, children, onClose, zone = null }: Props) 
     let acquired: MediaStream | null = null;
 
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setError("Tu navegador no soporta cámara (necesitas HTTPS y un navegador moderno).");
+      setError("Sin cámara: tu héroe te acompaña en su mundo.");
       setRequesting(false);
       return;
     }
@@ -44,13 +44,9 @@ export function ARMissionHost({ title, children, onClose, zone = null }: Props) 
         acquired = s;
         setStream(s);
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "Cámara no disponible";
-        // Mensajes más útiles
-        let friendly = msg;
-        if (/Permission|NotAllowed/i.test(msg)) friendly = "Permiso de cámara denegado. Activa el permiso en tu navegador.";
-        else if (/NotFound|Devices/i.test(msg)) friendly = "No se encontró ninguna cámara en este dispositivo.";
-        else if (/Secure|https/i.test(msg)) friendly = "La cámara requiere HTTPS. Abre la app en su URL publicada.";
-        setError(friendly);
+        // El navegador da mensajes técnicos en inglés ("Requested device not found"): se usa el tipo de error.
+        const denied = e instanceof Error && e.name === "NotAllowedError";
+        setError(denied ? "Sin permiso de cámara: tu héroe te acompaña en su mundo. Actívalo en tu navegador para verlo en el tuyo." : "Sin cámara: tu héroe te acompaña en su mundo.");
       } finally {
         if (active) setRequesting(false);
       }
@@ -83,25 +79,13 @@ export function ARMissionHost({ title, children, onClose, zone = null }: Props) 
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background text-center px-6">
-          <CameraIcon className="h-12 w-12 text-primary animate-pulse" />
-          {requesting ? (
-            <p className="text-sm text-muted-foreground">Solicitando acceso a la cámara…</p>
-          ) : (
-            <>
-              <p className="text-base font-semibold text-foreground">{error || "Sin cámara disponible"}</p>
-              <p className="text-xs text-muted-foreground max-w-xs">
-                Si estás en la vista previa de Lovable, abre la URL publicada en tu móvil para conceder permiso de cámara.
-              </p>
-              <button
-                onClick={onClose}
-                className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-              >
-                Volver
-              </button>
-            </>
-          )}
-        </div>
+        // Sin cámara la misión sigue: el héroe aparece sobre su mundo (como en Sendero consciente).
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-soul-teal/20" />
+      )}
+      {!stream && (
+        <p role="status" className="absolute inset-x-0 top-24 z-20 mx-auto w-fit max-w-[90%] rounded-full bg-card/90 px-3 py-1.5 text-center text-xs text-muted-foreground backdrop-blur-sm">
+          {requesting ? "Buscando tu cámara…" : error ?? "Sin cámara: tu héroe te acompaña en su mundo."}
+        </p>
       )}
 
       {/* Ambientación de la zona: degradado de su color sobre la cámara */}
@@ -116,6 +100,7 @@ export function ARMissionHost({ title, children, onClose, zone = null }: Props) 
         </div>
         <button
           onClick={onClose}
+          aria-label="Cerrar misión"
           className="flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition hover:bg-black/60"
         >
           <X className="h-5 w-5" />

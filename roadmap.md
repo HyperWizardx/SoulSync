@@ -8,7 +8,7 @@
 
 - [x] Unificar el personaje de Inicio y Perfil y eliminar el astronauta.
 - [x] Diferenciar personajes 3D por arquetipo, con movimiento y acompañamiento durante misiones AR.
-- [ ] Verificar selección, controles y presentación en móvil y escritorio.
+- [x] Verificar selección, controles y presentación en móvil y escritorio (2026-12-14, app publicada en 375 px y escritorio; sin cámara las misiones AR siguen con aviso breve). Falta solo probar la cámara real en un celular.
 
 # Hallazgos de seguridad seleccionados
 
