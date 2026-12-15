@@ -84,7 +84,7 @@ function DashboardPage() {
               {user.name} <GameIcon name={archStyle.icon} className="h-5 w-5 align-[-3px]" style={{ color: archStyle.accent }} />
             </h1>
           </div>
-          <ArchetypeCrest archetype={user.archetype} level={user.level} />
+          <ArchetypeCrest archetype={user.archetype} level={user.level} xp={user.xp} />
         </div>
 
         <ResourceBar streak={user.streak} coins={user.coins} gems={user.gems} className="mt-4" />

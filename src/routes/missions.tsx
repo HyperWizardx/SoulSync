@@ -1,5 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
-import { SkipForward, Sparkles } from "lucide-react";
+import { ChevronDown, Moon, Sparkles } from "lucide-react";
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { createFileRoute } from "@tanstack/react-router";
 import { MobileLayout } from "@/presentation/components/layout/MobileLayout";
@@ -93,6 +93,7 @@ const SECTIONS: { key: TaskCategoryName; label: string; chip?: string; icon: str
   { key: "ar", label: "Realidad aumentada", chip: "AR", icon: "smartphone", hint: "Lleva a tu héroe a tu mundo real" },
 ];
 type Filter = "todas" | TaskCategoryName;
+const SECTION_PREVIEW = 3;
 const CATEGORY_KEYS: TaskCategoryName[] = ["autocuidado", "reflexion", "movimiento", "social", "cognitivo", "ar"];
 
 function MissionsPage() {
@@ -102,6 +103,15 @@ function MissionsPage() {
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<Filter>("todas");
   const [showLocked, setShowLocked] = useState(false);
+  // Con «Todas», cada categoría muestra 3 misiones y se despliega a pedido.
+  const [openSections, setOpenSections] = useState<Set<TaskCategoryName>>(new Set());
+  const toggleSection = (key: TaskCategoryName) => setOpenSections((prev) => { const next = new Set(prev); if (!next.delete(key)) next.add(key); return next; });
+  // Marca dónde empieza la lista: al cambiar de filtro con la barra fija, se vuelve a ese punto (si no, queda a media página).
+  const listTop = useRef<HTMLDivElement>(null);
+  const pickFilter = (f: Filter) => {
+    setFilter(f);
+    if (listTop.current && listTop.current.getBoundingClientRect().top < 0) listTop.current.scrollIntoView();
+  };
   const [active, setActive] = useState<Mission | null>(null);
   const { mission: missionParam, from: fromParam, cat: catParam } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -159,8 +169,27 @@ function MissionsPage() {
   const lockText = (m: Mission) => { const b = pathBlocker(m, pathDone); return b ? `Primero cumple «${b.title}»` : `Se desbloquea en el nivel ${m.requiredLevel}`; };
   const skipMission = (m: Mission) => {
     setSkipped((prev) => new Set(prev).add(m.id));
-    logTask.mutate({ missionId: m.id, title: m.title, status: "skipped", category: missionCategory(m), isAR: m.isAR ?? false });
-    toast("Misión omitida por hoy. ¡Mañana habrá otra oportunidad!", { icon: <SkipForward className="h-4 w-4" /> });
+    // La omisión se registra al cerrarse el aviso, así «Deshacer» no deja rastro en la brújula.
+    // shortcut: si se cierra la app durante esos segundos la omisión no se registra; registrar en pagehide si hiciera falta.
+    let pending = true;
+    const log = () => {
+      if (!pending) return;
+      pending = false;
+      logTask.mutate({ missionId: m.id, title: m.title, status: "skipped", category: missionCategory(m), isAR: m.isAR ?? false });
+    };
+    toast(`«${m.title}» queda para mañana.`, {
+      icon: <Moon className="h-4 w-4" />,
+      duration: 6000,
+      action: {
+        label: "Deshacer",
+        onClick: () => {
+          pending = false;
+          setSkipped((prev) => { const next = new Set(prev); next.delete(m.id); return next; });
+        },
+      },
+      onAutoClose: log,
+      onDismiss: log,
+    });
   };
   // La respuesta (opciones, pasos, escritos) llega al panel de psicología solo con consentimiento.
   const finishMission = async (m: Mission, extraNote?: string, response?: MissionResponseInput) => {
@@ -230,7 +259,7 @@ function MissionsPage() {
   return <MobileLayout><div className="px-4 pt-6 pb-4">
     <div className="flex items-start justify-between">
       <div className="flex items-center gap-3">
-        <ArchetypeCrest archetype={user.archetype} level={user.level} size={40} />
+        <ArchetypeCrest archetype={user.archetype} level={user.level} xp={user.xp} size={40} />
         <div>
           <h1 className="text-2xl font-cinzel font-bold">Misiones</h1>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -258,16 +287,16 @@ function MissionsPage() {
       <PathCard id="dwm" done={pathDone} doneToday={completedToday} onStart={openMission} />
     </div>
 
-    {/* Filtros por tipo de misión */}
-    {/* Se acomodan en varias líneas: todos los filtros quedan a la vista, sin deslizar */}
-    <div className="mt-5" role="tablist" aria-label="Tipos de misión">
+    {/* Filtros por tipo de misión: en varias líneas (todos a la vista) y fijos arriba al bajar por la lista */}
+    <div ref={listTop} className="mt-3" />
+    <div className="sticky top-0 z-20 -mx-4 bg-background/95 px-4 py-2 backdrop-blur" role="tablist" aria-label="Tipos de misión">
       <div className="flex flex-wrap gap-2">
         {([{ key: "todas", label: "Todas", icon: "crossed-swords" }, ...SECTIONS] as { key: Filter; label: string; chip?: string; icon: string }[]).map((f) => (
           <button
             key={f.key}
             role="tab"
             aria-selected={filter === f.key}
-            onClick={() => setFilter(f.key)}
+            onClick={() => pickFilter(f.key)}
             className={`flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors ${filter === f.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground"}`}
           >
             <GameIcon name={f.icon} className="h-3.5 w-3.5" /> {f.chip ?? f.label}
@@ -276,9 +305,13 @@ function MissionsPage() {
       </div>
     </div>
 
-    <div className="mt-4 space-y-6">
+    <div className="mt-2 space-y-6">
       {visibleSections.map((s) => {
         const done = s.missions.filter((m) => completedToday.has(m.id)).length;
+        // Pendientes primero (ya ordenadas): plegada, la categoría deja ver solo las 3 primeras.
+        const foldable = filter === "todas" && s.missions.length > SECTION_PREVIEW;
+        const open = !foldable || openSections.has(s.key);
+        const shown = open ? s.missions : s.missions.slice(0, SECTION_PREVIEW);
         return (
           <section key={s.key} aria-label={s.label}>
             <div className="mb-2 flex items-end justify-between">
@@ -288,7 +321,13 @@ function MissionsPage() {
               </div>
               <span className="text-xs text-muted-foreground">{done}/{s.missions.length} hoy</span>
             </div>
-            <div className="space-y-2">{s.missions.map((m, i) => <Reveal key={m.id} index={i}>{card(m)}</Reveal>)}</div>
+            <div className="space-y-2">{shown.map((m, i) => <Reveal key={m.id} index={i}>{card(m)}</Reveal>)}</div>
+            {foldable && (
+              <button onClick={() => toggleSection(s.key)} aria-expanded={open} className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border text-sm text-muted-foreground hover:text-foreground">
+                {open ? "Ver menos" : `Ver las ${s.missions.length} misiones${done ? ` · ${done} ${done === 1 ? "hecha" : "hechas"} hoy` : ""}`}
+                <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+              </button>
+            )}
           </section>
         );
       })}
@@ -353,7 +392,7 @@ function MissionCard({ mission, onStart, onSkip, skipped, done, affine }: { miss
           </span>
           <span className="block truncate text-xs text-muted-foreground">{mission.desc}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-            {done ? <span className="font-semibold text-soul-teal">Hecha hoy · puedes repetirla</span> : skipped ? <span className="text-muted-foreground">Omitida hoy</span> : (
+            {done ? <span className="font-semibold text-soul-teal">Hecha hoy · puedes repetirla</span> : skipped ? <span className="flex items-center gap-1 text-muted-foreground"><Moon className="h-3 w-3" aria-hidden />Para mañana</span> : (
               <>
                 <span className="flex items-center gap-0.5 text-muted-foreground"><Clock className="h-3 w-3" aria-hidden />{estimateMinutes(mission)} min</span>
                 {xp ? <span className="font-bold text-soul-gold">+{xp} XP</span> : null}
@@ -365,8 +404,9 @@ function MissionCard({ mission, onStart, onSkip, skipped, done, affine }: { miss
         </span>
       </button>
       {!done && !skipped && onSkip && (
-        <button onClick={onSkip} aria-label={`Omitir ${mission.title} hoy`} className="flex w-12 shrink-0 items-center justify-center border-l border-border text-muted-foreground hover:text-foreground">
-          <SkipForward className="h-4 w-4" aria-hidden />
+        <button onClick={onSkip} aria-label={`Hoy no: dejar ${mission.title} para mañana`} className="flex w-14 shrink-0 flex-col items-center justify-center gap-1 border-l border-border text-xs text-muted-foreground hover:text-foreground">
+          <Moon className="h-4 w-4" aria-hidden />
+          Hoy no
         </button>
       )}
     </div>

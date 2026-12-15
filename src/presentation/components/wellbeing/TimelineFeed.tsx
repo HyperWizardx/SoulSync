@@ -1,11 +1,11 @@
-import { CheckCircle2, Globe, NotebookPen, SkipForward, TrendingUp, Trophy, type LucideIcon } from "lucide-react";
+import { CheckCircle2, Globe, Moon, NotebookPen, TrendingUp, Trophy, type LucideIcon } from "lucide-react";
 import { displayTimelineTitle } from "@/domain/wellbeing/copy";
 import type { TimelineEntry } from "@/service/server-functions/wellbeing.functions";
 
 const KIND_META: Record<TimelineEntry["kind"], { Icon: LucideIcon; tone: string; label: string }> = {
   checkin: { Icon: NotebookPen, tone: "border-soul-teal/40", label: "Check-in" },
   task_completed: { Icon: CheckCircle2, tone: "border-primary/40", label: "Misión cumplida" },
-  task_skipped: { Icon: SkipForward, tone: "border-border", label: "Misión omitida" },
+  task_skipped: { Icon: Moon, tone: "border-border", label: "Misión para mañana" },
   prediction_change: { Icon: TrendingUp, tone: "border-soul-gold/50", label: "Tu brújula cambió" },
   milestone: { Icon: Trophy, tone: "border-soul-gold/50", label: "Hito de tu aventura" },
   world_change: { Icon: Globe, tone: "border-primary/30", label: "Mundo" },
