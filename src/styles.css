@@ -7,6 +7,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Texto pequeño en 13 px (no 12): se lee mejor en el móvil y sigue la opción A/A+/A++ de Perfil. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

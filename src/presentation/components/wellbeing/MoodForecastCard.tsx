@@ -48,14 +48,14 @@ export function MoodForecastCard({ forecast, checkins }: { forecast: MoodForecas
         <polyline points={future} fill="none" stroke="currentColor" className={style.text} strokeWidth={2.5} strokeDasharray="5 4" strokeLinecap="round" />
         {forecast.forecast.map((m, i) => <circle key={i} cx={x(last + 1 + i, n)} cy={y(m)} r={3} fill="currentColor" className={style.text} />)}
       </svg>
-      <div className="flex justify-between text-[11px] text-muted-foreground"><span>Tus últimos registros</span><span>Próximos días</span></div>
+      <div className="flex justify-between text-xs text-muted-foreground"><span>Tus últimos registros</span><span>Próximos días</span></div>
 
       {forecast.dip && (
         <Link to="/missions" search={{ cat: "autocuidado" }} className="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground">
           Prepararme con una misión de autocuidado
         </Link>
       )}
-      <p className="mt-2 text-[11px] text-muted-foreground">Leído en tus últimos {forecast.points} registros.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Leído en tus últimos {forecast.points} registros.</p>
     </section>
   );
 }

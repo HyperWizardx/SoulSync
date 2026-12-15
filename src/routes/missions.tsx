@@ -297,7 +297,7 @@ function MissionsPage() {
             role="tab"
             aria-selected={filter === f.key}
             onClick={() => pickFilter(f.key)}
-            className={`flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors ${filter === f.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground"}`}
+            className={`flex min-h-9 items-center gap-1 rounded-full border px-2 text-xs font-semibold transition-colors ${filter === f.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground"}`}
           >
             <GameIcon name={f.icon} className="h-3.5 w-3.5" /> {f.chip ?? f.label}
           </button>

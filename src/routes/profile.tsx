@@ -340,9 +340,9 @@ function ProfilePage() {
             <div className="h-full rounded-full bg-soul-gold transition-all duration-700" style={{ width: `${(unlocked.size / ACHIEVEMENTS.length) * 100}%` }} />
           </div>
           {nextAchievement ? (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <GameIcon name={nextAchievement.icon} className="h-4 w-4 text-primary" />
-              Próximo: <span className="font-semibold text-foreground">{nextAchievement.name}</span> · {nextAchievement.description}
+            <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
+              <GameIcon name={nextAchievement.icon} className="mt-px h-4 w-4 shrink-0 text-primary" />
+              <span>Próximo: <span className="font-semibold text-foreground">{nextAchievement.name}</span> · {nextAchievement.description}</span>
             </p>
           ) : (
             <p className="mt-2 text-xs text-muted-foreground">¡Desbloqueaste todos los logros!</p>

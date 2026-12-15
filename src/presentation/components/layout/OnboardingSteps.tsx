@@ -12,13 +12,13 @@ export function OnboardingSteps({ current, className = "" }: { current: Onboardi
         const active = i === index;
         return (
           <li key={s.key} className="flex min-w-0 flex-1 flex-col items-center gap-1" aria-current={active ? "step" : undefined}>
-            <span className={`flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-bold transition-all duration-500 ${
+            <span className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold transition-all duration-500 ${
               done ? "border-soul-teal bg-soul-teal text-background"
                 : active ? "border-soul-gold bg-soul-gold/15 text-soul-gold shadow-[0_0_12px_-2px_var(--color-soul-gold)]"
                 : "border-border text-muted-foreground"}`}>
               {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : i + 1}
             </span>
-            <span className={`truncate text-[11px] ${active ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{s.label}</span>
+            <span className={`truncate text-xs ${active ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{s.label}</span>
           </li>
         );
       })}

@@ -162,7 +162,7 @@ function GuildCard({ guild, archetype }: { guild: GuildView; archetype: number |
             <GameIcon name={c.icon} className="h-6 w-6" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Reto de la semana · {catLabel}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Reto de la semana · {catLabel}</p>
             <p className="font-semibold text-foreground">{c.title}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{c.description}</p>
             {affine && <p className="mt-1 text-xs font-semibold text-soul-gold">Afín a tu {archName}: tus misiones dan +20 % XP</p>}

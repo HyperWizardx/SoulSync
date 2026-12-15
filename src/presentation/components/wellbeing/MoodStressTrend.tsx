@@ -23,7 +23,7 @@ export function MoodStressTrend({ data }: { data: { date: string; mood: number; 
   return (
     <figure className="flex h-full flex-col">
       <div className="flex min-h-0 flex-1 gap-1.5">
-        <div className="flex flex-col justify-between text-[11px] leading-none text-muted-foreground" aria-hidden="true">
+        <div className="flex flex-col justify-between text-xs leading-none text-muted-foreground" aria-hidden="true">
           <span>5</span>
           <span>1</span>
         </div>
@@ -44,7 +44,7 @@ export function MoodStressTrend({ data }: { data: { date: string; mood: number; 
           </svg>
         </div>
       </div>
-      <figcaption className="mt-1.5 flex items-center justify-between pl-4 text-[11px] text-muted-foreground">
+      <figcaption className="mt-1.5 flex items-center justify-between pl-4 text-xs text-muted-foreground">
         <span>{shortDate(data[0].date)}</span>
         <span className="flex gap-3">
           <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-soul-teal" aria-hidden="true" />Ánimo</span>

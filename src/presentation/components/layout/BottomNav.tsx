@@ -29,7 +29,7 @@ export function BottomNav() {
   const slot = 100 / navItems.length;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-lg" aria-label="Navegación principal">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-[430px] border-t border-border bg-card/95 backdrop-blur-lg md:border-x md:border-x-soul-gold/20" aria-label="Navegación principal">
       <div className="relative mx-auto flex max-w-[430px] items-center justify-around py-2">
         {index >= 0 && (
           <m.span
