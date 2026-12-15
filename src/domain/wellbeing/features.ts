@@ -22,6 +22,10 @@ function inWindow(date: string, today: string, startDaysAgo: number, endDaysAgo:
   return d >= endDaysAgo && d < startDaysAgo;
 }
 
+/** Check-ins que cuentan para calibrar la brújula: los de los últimos 14 días (igual que `checkinCount14`). */
+export const checkinsLast14 = (checkins: { date: string }[], today: string) =>
+  checkins.filter((c) => inWindow(c.date, today, 14, 0)).length;
+
 const mean = (values: number[]): number | null =>
   values.length === 0 ? null : values.reduce((s, v) => s + v, 0) / values.length;
 
@@ -63,7 +67,7 @@ export function extractFeatures(input: PredictionInput): FeatureSet {
   });
   const last7 = valid.filter((c) => inWindow(c.date, today, 7, 0));
   const prev7 = valid.filter((c) => inWindow(c.date, today, 14, 7));
-  const last14 = valid.filter((c) => inWindow(c.date, today, 14, 0));
+  const last14 = valid.filter((c) => inWindow(c.date, today, 14, 0)); // mismo criterio que checkinsLast14
 
   const features = {} as Record<FeatureKey, FeatureValue>;
 

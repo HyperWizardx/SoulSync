@@ -71,7 +71,7 @@ export function WhatIfCard({ prediction, params, checkinCount }: { prediction: W
           <div className="h-full rounded-full bg-soul-teal transition-all duration-500" style={{ width: `${pct(after)}%` }} />
         </div>
         <p className="pt-1 text-sm font-medium text-foreground">{message}</p>
-        <p className="text-xs text-muted-foreground">Simulación orientativa, no una promesa ni un diagnóstico. No se guarda.</p>
+        <p className="text-xs text-muted-foreground">Un vistazo a otro rumbo: nada se guarda.</p>
       </div>
     </section>
   );

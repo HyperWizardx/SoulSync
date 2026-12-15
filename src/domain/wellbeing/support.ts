@@ -55,5 +55,4 @@ export const SUPPORT_COPY = {
   body: "Pedir ayuda también es un acto de valentía. Habla con alguien de confianza o con un profesional: estas son tus opciones.",
   bannerTitle: "Tu brújula sugiere pedir apoyo",
   bannerBody: "Hemos notado que estos días han sido difíciles. Aquí tienes a quién acudir.",
-  disclaimer: "SoulSync acompaña tu bienestar, pero no reemplaza la atención profesional.",
 } as const;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractFeatures, daysBetween } from "@/domain/wellbeing/features";
+import { checkinsLast14, extractFeatures, daysBetween } from "@/domain/wellbeing/features";
 import { baselineLogisticModel, MIN_CHECKINS, toRiskLevel } from "@/domain/wellbeing/baselineLogistic";
 import type { CheckinRecord, PredictionInput } from "@/domain/wellbeing/types";
 
@@ -42,6 +42,14 @@ describe("daysBetween", () => {
   });
   it("devuelve NaN con fechas inválidas", () => {
     expect(Number.isNaN(daysBetween("no-fecha", TODAY))).toBe(true);
+  });
+});
+
+describe("checkinsLast14", () => {
+  it("cuenta como la brújula: hoy hasta hace 13 días, sin fechas futuras", () => {
+    const list = [...checkins(2, {}), ...checkins(1, {}, 13), ...checkins(1, {}, 14), { ...checkins(1, {})[0], date: "2026-03-16" }];
+    expect(checkinsLast14(list, TODAY)).toBe(3);
+    expect(checkinsLast14(list, TODAY)).toBe(extractFeatures(makeInput({ checkins: list })).checkinCount14);
   });
 });
 

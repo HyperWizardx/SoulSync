@@ -57,11 +57,12 @@ export const RISK_COPY: Record<RiskLevel, { title: string; body: string; tone: s
   },
 };
 
+/** Aviso completo: solo en el consentimiento informado (en el resto de la app va el lema). */
 export const DISCLAIMER =
   "Tu brújula es orientativa: forma parte de un prototipo de investigación, no es un diagnóstico, no evalúa condiciones clínicas y no reemplaza a un profesional de salud mental.";
 
-/** Versión corta del aviso para tarjetas de resumen (la completa está en Bienestar). */
-export const SHORT_DISCLAIMER = "Orientativa, no es un diagnóstico.";
+/** Lema temático de la brújula: corto, en lugar de avisos largos en las tarjetas. */
+export const COMPASS_MOTTO = "La brújula señala; el rumbo lo eliges tú.";
 
 export const MODEL_NOTE =
   "La brújula funciona con reglas transparentes definidas por el equipo de investigación; no se entrenó con datos clínicos.";

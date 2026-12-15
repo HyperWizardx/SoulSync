@@ -110,24 +110,29 @@ function AchievementsPage() {
           Cada hazaña de tu aventura tiene su recompensa. ¡A por todas!
         </p>
 
-        <div className="mt-4 flex gap-3">
-          <div className="flex flex-1 items-center gap-2 rounded-xl border border-border bg-card p-3">
-            <Trophy className="h-5 w-5 text-soul-gold" aria-hidden />
-            <div>
-              <p className="text-lg font-bold text-foreground">{unlocked.size}/{ACHIEVEMENTS.length}</p>
-              <p className="text-xs text-muted-foreground">Desbloqueados</p>
-            </div>
-          </div>
-          {next && (
-            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-primary/40 bg-primary/5 p-3">
-              <GameIcon name={next.icon} className="h-5 w-5 shrink-0 text-primary" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-foreground">{next.name}</p>
-                <p className="text-xs text-muted-foreground">Próximo · {progressOf(next).value}/{next.target}</p>
+        <div className="mt-4 flex items-center gap-2 rounded-xl border border-border bg-card p-3">
+          <Trophy className="h-5 w-5 text-soul-gold" aria-hidden />
+          <p className="text-lg font-bold text-foreground">{unlocked.size}/{ACHIEVEMENTS.length}</p>
+          <p className="text-xs text-muted-foreground">desbloqueados</p>
+        </div>
+        {/* El logro más cercano, con lo que falta: la siguiente meta concreta a perseguir. */}
+        {next && (() => {
+          const prog = progressOf(next);
+          const left = Math.max(0, next.target - prog.value);
+          return (
+            <div className="mt-3 flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"><GameIcon name={next.icon} className="h-7 w-7" /></span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Tu próximo logro</p>
+                <p className="text-sm font-bold text-foreground">Te {left === 1 ? "falta 1" : `faltan ${left}`} para «{next.name}»</p>
+                <p className="text-xs text-muted-foreground">{next.description} · {prog.value}/{next.target}</p>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden>
+                  <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${prog.ratio * 100}%` }} />
+                </div>
               </div>
             </div>
-          )}
-        </div>
+          );
+        })()}
 
         <div className="mt-4 flex rounded-xl bg-card p-1" role="tablist" aria-label="Filtrar logros">
           {FILTERS.map((f) => (

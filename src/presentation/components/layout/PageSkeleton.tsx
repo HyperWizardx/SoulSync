@@ -14,9 +14,9 @@ export function PageSkeleton({ variant }: { variant: "dashboard" | "missions" | 
       </div>
       {variant === "dashboard" && (
         <>
-          <Block className="mt-6 h-60" />
-          <Block className="mt-4 h-24" />
-          <Block className="mt-4 h-20" />
+          <Block className="mt-4 h-60" />
+          <Block className="mt-4 h-[220px]" />
+          <Block className="mt-4 h-11" />
           <Block className="mt-6 h-40" />
         </>
       )}

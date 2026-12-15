@@ -16,6 +16,8 @@ import { TREND_COPY } from "@/domain/wellbeing/trend";
 import { MoodForecastCard } from "@/presentation/components/wellbeing/MoodForecastCard";
 import { ParticipantProfileCard } from "@/presentation/components/wellbeing/ParticipantProfileCard";
 import { WhatIfCard } from "@/presentation/components/wellbeing/WhatIfCard";
+import { CalibrationRunes } from "@/presentation/components/wellbeing/CalibrationRunes";
+import { checkinsLast14 } from "@/domain/wellbeing/features";
 
 export const Route = createFileRoute("/ai")({
   head: () => ({
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/ai")({
       {
         name: "description",
         content:
-          "Tu brújula de bienestar en SoulSync: un check-in diario, misiones para hoy y consejos para tu viaje. Orientativa, no es un diagnóstico.",
+          "Tu brújula de bienestar en SoulSync: un check-in diario, misiones para hoy y consejos para tu viaje.",
       },
       { property: "og:title", content: "Brújula de bienestar | SoulSync" },
       {
@@ -106,15 +108,11 @@ function AIPage() {
 
                 {/* La brújula primero: es lo que el usuario viene a ver */}
                 {data.prediction ? (
-                  <RiskCard prediction={data.prediction} />
+                  <RiskCard prediction={data.prediction} calibration={checkinsLast14(data.checkins, localToday())} />
                 ) : (
                   <div className="rounded-2xl border border-border bg-card p-4">
-                    <div className="flex items-center gap-2">
-                      <Brain className="h-4 w-4 text-primary" aria-hidden="true" />
-                      <p className="text-sm text-muted-foreground">
-                        Registra tu día un par de veces más y tu brújula empezará a orientarte.
-                      </p>
-                    </div>
+                    <p className="flex items-center gap-2 font-cinzel font-semibold text-foreground"><Brain className="h-4 w-4 text-primary" aria-hidden="true" /> Brújula por despertar</p>
+                    <div className="mt-3"><CalibrationRunes count={checkinsLast14(data.checkins, localToday())} /></div>
                   </div>
                 )}
 

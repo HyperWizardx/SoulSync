@@ -55,7 +55,7 @@ export function MoodForecastCard({ forecast, checkins }: { forecast: MoodForecas
           Prepararme con una misión de autocuidado
         </Link>
       )}
-      <p className="mt-2 text-[11px] text-muted-foreground">Estimación con tus últimos {forecast.points} registros. Orientativa, no es un diagnóstico.</p>
+      <p className="mt-2 text-[11px] text-muted-foreground">Leído en tus últimos {forecast.points} registros.</p>
     </section>
   );
 }

@@ -23,7 +23,6 @@ function SupportContent() {
       <Link to="/missions" search={{ mission: "breath-4" }} className="flex min-h-11 items-center justify-center rounded-xl border border-primary/40 bg-primary/5 text-sm font-semibold text-primary">
         Respira conmigo 3 minutos
       </Link>
-      <p className="text-center text-xs text-muted-foreground">{SUPPORT_COPY.disclaimer}</p>
     </div>
   );
 }

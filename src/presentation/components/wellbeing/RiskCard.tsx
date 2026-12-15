@@ -3,10 +3,12 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, ChevronDown, HelpCircle, LifeBuoy, Sparkles } from "lucide-react";
 import type { FactorExplanation, WellbeingPrediction } from "@/domain/wellbeing/types";
-import { DISCLAIMER, RECOMMENDATIONS, RISK_COPY, SAFETY_MESSAGE } from "@/domain/wellbeing/copy";
+import { COMPASS_MOTTO, RECOMMENDATIONS, RISK_COPY, SAFETY_MESSAGE } from "@/domain/wellbeing/copy";
 import { FACTOR_MISSION } from "@/domain/wellbeing/factorActions";
 import { getMissionById } from "@/domain/gamification/missionsData";
 import { SupportSheet } from "@/presentation/components/wellbeing/SupportSheet";
+import { CalibrationRunes } from "@/presentation/components/wellbeing/CalibrationRunes";
+import { MIN_CHECKINS } from "@/domain/wellbeing/baselineLogistic";
 
 const TONE: Record<string, { border: string; bg: string; text: string }> = {
   teal: { border: "border-soul-teal/40", bg: "bg-soul-teal/5", text: "text-soul-teal" },
@@ -15,10 +17,12 @@ const TONE: Record<string, { border: string; bg: string; text: string }> = {
   muted: { border: "border-border", bg: "bg-card", text: "text-muted-foreground" },
 };
 
-export function RiskCard({ prediction }: { prediction: WellbeingPrediction }) {
+// calibration: check-ins de los últimos 14 días; mientras falten, la calibración se muestra como runas.
+export function RiskCard({ prediction, calibration }: { prediction: WellbeingPrediction; calibration: number }) {
   const copy = RISK_COPY[prediction.riskLevel];
   const tone = TONE[copy.tone] ?? TONE.muted;
   const topFactors = prediction.explanation.filter((f) => f.value > 0).slice(0, 4);
+  const showRunes = prediction.riskLevel === "insuficiente" && calibration < MIN_CHECKINS;
 
   return (
     <div className="space-y-3">
@@ -26,7 +30,8 @@ export function RiskCard({ prediction }: { prediction: WellbeingPrediction }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className={`font-cinzel font-bold ${tone.text}`}>{copy.title}</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{copy.body}</p>
+            {/* Con runas, ellas ya dicen qué falta. */}
+            {!showRunes && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{copy.body}</p>}
           </div>
           {prediction.score !== null && (
             <div className="shrink-0 text-right">
@@ -36,7 +41,9 @@ export function RiskCard({ prediction }: { prediction: WellbeingPrediction }) {
           )}
         </div>
 
-        {prediction.insufficientReason && (
+        {showRunes ? (
+          <div className="mt-3"><CalibrationRunes count={calibration} /></div>
+        ) : prediction.insufficientReason && (
           <p className="mt-2 text-xs text-muted-foreground">{prediction.insufficientReason}</p>
         )}
 
@@ -55,7 +62,7 @@ export function RiskCard({ prediction }: { prediction: WellbeingPrediction }) {
           </div>
         )}
 
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{DISCLAIMER}</p>
+        <p className="mt-3 text-xs italic text-muted-foreground">{COMPASS_MOTTO}</p>
       </div>
 
       {prediction.riskLevel === "alto" && (

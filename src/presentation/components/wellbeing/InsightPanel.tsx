@@ -38,9 +38,6 @@ export function InsightPanel({ prediction, previous, checkins }: {
             </span>
           )}
         </div>
-        {prediction.confidence === "baja" && (
-          <p className="mt-2 text-xs text-muted-foreground">Tu brújula aún se está calibrando: registra tu día unas veces más para afinarla.</p>
-        )}
         {(prediction.safetyFlags ?? []).length > 0 && (
           <p className="mt-2 text-xs text-destructive">Ojo, notamos: {(prediction.safetyFlags ?? []).map((f) => SAFETY_FLAG_COPY[f]).join(" · ")}.</p>
         )}

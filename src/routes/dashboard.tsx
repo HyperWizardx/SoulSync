@@ -2,20 +2,19 @@ import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MobileLayout } from "@/presentation/components/layout/MobileLayout";
-import { ChevronRight, MessageCircle } from "lucide-react";
+import { ChevronRight, MessageCircle, ShoppingBag, Users } from "lucide-react";
 import { ResourceBar } from "@/presentation/components/layout/ResourceBar";
 import { useUserStore } from "@/presentation/hooks/useUserStore";
 import { useWellbeing } from "@/presentation/hooks/useWellbeing";
 import { MiniAvatar3D } from "@/presentation/components/layout/MiniAvatar3D";
 import { PageSkeleton } from "@/presentation/components/layout/PageSkeleton";
 import { ErrorState } from "@/presentation/components/common/QueryStatus";
-import { NextStepCard } from "@/presentation/components/layout/NextStepCard";
+import { TodayCard } from "@/presentation/components/layout/TodayCard";
 import { useDailyGreeting } from "@/presentation/hooks/useDailyGreeting";
 import { ArchetypeCrest } from "@/presentation/components/avatars/ArchetypeCrest";
 import { Reveal } from "@/presentation/components/motion/Reveal";
 import { AuraHalo } from "@/presentation/components/avatars/AuraHalo";
 import { CATEGORY_LABEL, getArchetypeStyle } from "@/domain/identity/archetype";
-import { DailyGoalCard } from "@/presentation/components/layout/DailyGoalCard";
 import { ActivityCard } from "@/presentation/components/wellbeing/ActivityCard";
 import { SupportBanner } from "@/presentation/components/wellbeing/SupportSheet";
 import { supportReasons } from "@/domain/wellbeing/support";
@@ -54,7 +53,8 @@ function DashboardPage() {
 
   const world = wb?.world ?? null;
   const today = new Date().toDateString();
-  const completedToday = useMemo(() => new Set(user.missionHistory.filter((m) => m.date === today).map((m) => m.id)), [user.missionHistory, today]);
+  const todayHistory = useMemo(() => user.missionHistory.filter((m) => m.date === today), [user.missionHistory, today]);
+  const completedToday = useMemo(() => new Set(todayHistory.map((m) => m.id)), [todayHistory]);
   const activeZone = world?.zones.filter((z) => z.unlocked).sort((a, b) => b.progress - a.progress)[0] ?? null;
   // Conversación guiada con el héroe: se abre bajo el avatar y lo hace celebrar en los turnos alegres.
   const [chatOpen, setChatOpen] = useState(false);
@@ -94,7 +94,8 @@ function DashboardPage() {
           <div className="mt-4"><SupportBanner /></div>
         )}
 
-        <Reveal index={0} className="mt-6 flex flex-col items-center rounded-2xl border border-border bg-card p-4">
+        {/* El héroe primero; justo debajo, lo de hoy (check-in, siguiente misión y meta diaria). */}
+        <Reveal index={0} className="mt-4 flex flex-col items-center rounded-2xl border border-border bg-card p-4">
           <AuraHalo aura={wb?.aura} color={archStyle.glow} showLabel={false}>
             <MiniAvatar3D archetype={user.archetype} size={176} glowColor={archStyle.glow} exposure={archStyle.exposure} celebrating={greeting || (chatOpen && chatMood === "celebra")} gestures />
           </AuraHalo>
@@ -124,12 +125,17 @@ function DashboardPage() {
         </Reveal>
 
         <Reveal index={1} className="mt-4">
-          <NextStepCard zones={world?.zones ?? null} completedToday={completedToday} level={user.level} archetype={user.archetype} />
+          <TodayCard completedToday={completedToday} todayCount={todayHistory.length} dailyGoal={user.settings.dailyGoal} level={user.level} archetype={user.archetype} />
         </Reveal>
 
-        <Reveal index={2} className="mt-4">
-          <DailyGoalCard />
-        </Reveal>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <Link to="/store" className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold text-foreground transition-transform active:scale-95">
+            <ShoppingBag className="h-4 w-4 text-soul-gold" aria-hidden /> Tienda
+          </Link>
+          <Link to="/community" className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold text-foreground transition-transform active:scale-95">
+            <Users className="h-4 w-4 text-soul-teal" aria-hidden /> Comunidad
+          </Link>
+        </div>
 
         <Reveal index={2} className="mt-4">
           <ActivityCard />
@@ -156,9 +162,6 @@ function DashboardPage() {
 
         <Reveal index={4} className="mt-6">
           <h2 className="font-cinzel font-semibold">Estado de tu héroe</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Crece con cada misión, tu racha y tus check-ins del día.
-          </p>
           <div className="mt-3">
             <IntegratedStatus
               missionHistory={user.missionHistory}
@@ -167,7 +170,6 @@ function DashboardPage() {
               dailyGoal={user.settings.dailyGoal}
               isLoading={wbLoading}
               consentAccepted={wb?.consent.accepted ?? false}
-              todayCheckin={wb?.todayCheckin ?? null}
               prediction={wb?.prediction ?? null}
             />
           </div>

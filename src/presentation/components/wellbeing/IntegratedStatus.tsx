@@ -2,10 +2,14 @@ import { CheckCircle2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Brain, ChevronRight, Heart, Shield, Zap } from "lucide-react";
 import type { CheckinRecord, WellbeingPrediction } from "@/domain/wellbeing/types";
-import { RISK_COPY, SHORT_DISCLAIMER } from "@/domain/wellbeing/copy";
+import { COMPASS_MOTTO, RISK_COPY } from "@/domain/wellbeing/copy";
 import { TREND_COPY } from "@/domain/wellbeing/trend";
 import { getMissionById, primaryStatOf } from "@/domain/gamification/missionsData";
 import { deriveUserMetrics, type MetricKey } from "@/domain/wellbeing/metrics";
+import { checkinsLast14 } from "@/domain/wellbeing/features";
+import { MIN_CHECKINS } from "@/domain/wellbeing/baselineLogistic";
+import { localToday } from "@/presentation/hooks/useActivity";
+import { CalibrationRunes } from "@/presentation/components/wellbeing/CalibrationRunes";
 
 // Fecha amable para la bitácora: "Hoy", "Ayer" o "lun 3 nov".
 function friendlyDate(dateString: string) {
@@ -31,7 +35,6 @@ interface Props {
   dailyGoal: number;
   isLoading: boolean;
   consentAccepted: boolean;
-  todayCheckin: CheckinRecord | null;
   prediction: WellbeingPrediction | null;
 }
 
@@ -42,7 +45,6 @@ export function IntegratedStatus({
   dailyGoal,
   isLoading,
   consentAccepted,
-  todayCheckin,
   prediction,
 }: Props) {
   if (isLoading)
@@ -56,6 +58,7 @@ export function IntegratedStatus({
   const level = prediction?.riskLevel ?? "insuficiente";
   const copy = RISK_COPY[level];
   const metrics = deriveUserMetrics({ missionHistory, checkins, streak, dailyGoal });
+  const calibration = checkinsLast14(checkins, localToday());
 
   return (
     <div className="space-y-3">
@@ -75,13 +78,10 @@ export function IntegratedStatus({
             <span className="font-semibold">{copy.title}</span>
             <ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" />
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {todayCheckin
-              ? "Check-in de hoy registrado"
-              : "Aún no haces tu check-in de hoy · toca aquí para hacerlo"}
-          </p>
-          {prediction && <p className="mt-2 text-xs text-muted-foreground">{TREND_COPY[prediction.trend].label}</p>}
-          <p className="mt-2 text-xs text-muted-foreground">{SHORT_DISCLAIMER}</p>
+          {level === "insuficiente" && calibration < MIN_CHECKINS ? (
+            <div className="mt-3"><CalibrationRunes count={calibration} /></div>
+          ) : prediction && <p className="mt-2 text-xs text-muted-foreground">{TREND_COPY[prediction.trend].label}</p>}
+          <p className="mt-2 text-xs italic text-muted-foreground">{COMPASS_MOTTO}</p>
         </Link>
       )}
 
