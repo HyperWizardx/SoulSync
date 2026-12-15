@@ -36,7 +36,6 @@ export function useProgressQuery() {
         data: {
           // Solo lo cosmético: el progreso vive en el servidor.
           name: parsed.name,
-          avatar: parsed.avatar,
           archetype: parsed.archetype,
         },
       })

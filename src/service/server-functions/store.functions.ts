@@ -12,11 +12,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { addTimelineEvent, hasActiveConsent } from "@/infrastructure/persistence/supabase/wellbeingRepository";
 import { evaluateAndGrant } from "@/infrastructure/persistence/supabase/gamificationRepository";
 import { gameWriter } from "@/infrastructure/persistence/supabase/gameWriter";
-import { getItem, getItemByName, MAX_EQUIPPED } from "@/domain/gamification/items";
+import { getItem, MAX_EQUIPPED } from "@/domain/gamification/items";
 
 /** Compra validada contra el catálogo (el precio del cliente no es fiable). */
 const BuySchema = z.object({
-  itemName: z.string().min(1).max(80),
+  itemKey: z.string().min(1).max(60),
   price: z.number().int().min(0).max(1000),
   currency: z.enum(["coins", "gems"]),
 });
@@ -26,7 +26,7 @@ export const buyItem = createServerFn({ method: "POST" })
   .inputValidator((d) => BuySchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const item = getItemByName(data.itemName);
+    const item = getItem(data.itemKey);
     if (!item) throw new Error("Objeto no disponible");
     if (item.price !== data.price || item.currency !== data.currency) {
       throw new Error("Precio inválido");
@@ -43,7 +43,7 @@ export const buyItem = createServerFn({ method: "POST" })
       .from("inventory")
       .select("id,quantity")
       .eq("user_id", userId)
-      .eq("item_name", item.name)
+      .eq("item_key", item.key)
       .maybeSingle();
     if (existing && item.kind === "permanent") throw new Error("Ya tienes este objeto");
 
@@ -60,12 +60,11 @@ export const buyItem = createServerFn({ method: "POST" })
     const { error } = existing
       ? await writer
         .from("inventory")
-        .update({ quantity: ((existing.quantity as number | null) ?? 1) + 1, item_key: item.key, kind: item.kind })
+        .update({ quantity: ((existing.quantity as number | null) ?? 1) + 1, kind: item.kind })
         .eq("id", existing.id)
         .eq("user_id", userId)
       : await writer.from("inventory").insert({
         user_id: userId,
-        item_name: item.name,
         item_key: item.key,
         kind: item.kind,
         quantity: 1,
@@ -92,7 +91,7 @@ export const useItem = createServerFn({ method: "POST" })
       .from("inventory")
       .select("id,quantity")
       .eq("user_id", userId)
-      .eq("item_name", item.name)
+      .eq("item_key", item.key)
       .maybeSingle();
     const qty = (row?.quantity as number | null) ?? 0;
     if (!row || qty < 1) throw new Error("No tienes este objeto");
@@ -142,9 +141,9 @@ export const toggleEquip = createServerFn({ method: "POST" })
 
     const { data: rows } = await supabase
       .from("inventory")
-      .select("id,item_name,equipped")
+      .select("id,item_key,equipped")
       .eq("user_id", userId);
-    const target = (rows ?? []).find((r) => r.item_name === item.name);
+    const target = (rows ?? []).find((r) => r.item_key === item.key);
     if (!target) throw new Error("No tienes este objeto");
 
     const equippedCount = (rows ?? []).filter((r) => r.equipped).length;
@@ -155,7 +154,7 @@ export const toggleEquip = createServerFn({ method: "POST" })
     const writer = await gameWriter(supabase);
     const { error } = await writer
       .from("inventory")
-      .update({ equipped: next, item_key: item.key, kind: item.kind })
+      .update({ equipped: next, kind: item.kind })
       .eq("id", target.id)
       .eq("user_id", userId);
     if (error) throw new Error(error.message);

@@ -5,11 +5,10 @@ import { DISCLAIMER, MODEL_NOTE } from "@/domain/wellbeing/copy";
 interface Props {
   accepted: boolean;
   acceptedAt: string | null;
-  wearablesOptIn: boolean;
   /** Autorizó que psicología lea lo que escribe en sus misiones. */
   shareWriting: boolean;
   pending: boolean;
-  onChange: (accepted: boolean, wearablesOptIn: boolean, shareWriting: boolean) => void;
+  onChange: (accepted: boolean, shareWriting: boolean) => void;
   /** Cambiar el permiso de escritos con el consentimiento ya aceptado. */
   onShareWritingChange: (share: boolean) => void;
   sharePending?: boolean;
@@ -17,8 +16,7 @@ interface Props {
   outdated?: boolean;
 }
 
-export function ConsentCard({ accepted, acceptedAt, wearablesOptIn, shareWriting, pending, onChange, onShareWritingChange, sharePending = false, outdated = false }: Props) {
-  const [wearables, setWearables] = useState(wearablesOptIn);
+export function ConsentCard({ accepted, acceptedAt, shareWriting, pending, onChange, onShareWritingChange, sharePending = false, outdated = false }: Props) {
   const [writing, setWriting] = useState(shareWriting);
   // Borrar es irreversible: se pide confirmar (como al salir del gremio).
   const [confirmPurge, setConfirmPurge] = useState(false);
@@ -51,7 +49,7 @@ export function ConsentCard({ accepted, acceptedAt, wearablesOptIn, shareWriting
                 <p className="font-semibold text-foreground">¿Borrar todo tu registro de bienestar?</p>
                 <p className="mt-1 text-muted-foreground">Se borran para siempre tus check-ins, pergaminos, predicciones, historia y respuestas. No se puede deshacer.</p>
                 <div className="mt-2 flex gap-2">
-                  <button onClick={() => onChange(false, false, false)} disabled={pending} className="min-h-11 rounded-lg bg-destructive/15 px-3 font-semibold text-destructive disabled:opacity-50">Sí, borrar todo</button>
+                  <button onClick={() => onChange(false, false)} disabled={pending} className="min-h-11 rounded-lg bg-destructive/15 px-3 font-semibold text-destructive disabled:opacity-50">Sí, borrar todo</button>
                   <button onClick={() => setConfirmPurge(false)} className="min-h-11 rounded-lg px-3 text-muted-foreground">Cancelar</button>
                 </div>
               </div>
@@ -107,15 +105,6 @@ export function ConsentCard({ accepted, acceptedAt, wearablesOptIn, shareWriting
           <label className="mt-3 flex min-h-11 items-center gap-2 text-xs text-foreground">
             <input
               type="checkbox"
-              checked={wearables}
-              onChange={(e) => setWearables(e.target.checked)}
-              className="h-4 w-4 accent-[hsl(var(--primary))]"
-            />
-            Autorizo también señales de wearables, si en el futuro las conecto (opcional).
-          </label>
-          <label className="flex min-h-11 items-center gap-2 text-xs text-foreground">
-            <input
-              type="checkbox"
               checked={writing}
               onChange={(e) => setWriting(e.target.checked)}
               className="h-4 w-4 accent-[hsl(var(--primary))]"
@@ -124,7 +113,7 @@ export function ConsentCard({ accepted, acceptedAt, wearablesOptIn, shareWriting
           </label>
 
           <button
-            onClick={() => onChange(true, wearables, writing)}
+            onClick={() => onChange(true, writing)}
             disabled={pending}
             className="mt-3 min-h-11 w-full rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-transform active:scale-95 disabled:opacity-50"
           >

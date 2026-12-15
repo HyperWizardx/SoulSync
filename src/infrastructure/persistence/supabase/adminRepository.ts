@@ -6,11 +6,19 @@ import type { CheckinRecord } from '@/domain/wellbeing/types';
 import { activateCompassVersion, fetchAll, loadActiveCompassParams, saveCompassVersion } from './modelRegistry';
 import { canPsychologyReadResponse, toResponseRecords } from '@/domain/gamification/missionResponses';
 import { responseConsent } from './missionResponseRepository';
+import { withoutStaff } from '@/domain/research/staff';
 
 // El cliente privilegiado se suministra desde el handler y solo se solicita tras comprobar el rol.
 // `reader` lee los datos de estudiantes de listas, métricas, entrenamiento y exportación: la sesión del
 // usuario (RLS) para psicología, o el cliente del servidor para investigación (ver admin.functions).
 export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityClient: () => Promise<SupabaseClient<Database>>, reader: SupabaseClient<Database> = supabase) {
+  // Cuentas con rol (psicología o investigación): no son estudiantes ni participantes del estudio.
+  // Se leen con el cliente del servidor porque cada sesión solo ve sus propios roles.
+  const staffIds = async () => {
+    const { data, error } = await (await getIdentityClient()).from('user_roles').select('user_id');
+    if (error) throw new Error('No se pudo consultar el equipo.');
+    return new Set((data ?? []).map((r) => r.user_id));
+  };
   const repository: AdminRepository = {
     async readAccess(userId) {
       const [p, i] = await Promise.all([
@@ -51,7 +59,8 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
       if (error) throw new Error('No se pudo eliminar el periodo.');
     },
     async loadStudents(withEmails, since, missionsSince, scalesSince) {
-  const [profiles, consents, checkins, missions, tasks, scales] = await Promise.all([
+  const [staff, profiles, consents, checkins, missions, tasks, scales] = await Promise.all([
+    staffIds(),
     fetchAll((a, b) => reader.from("profiles").select("user_id, name, level, streak, archetype, daily_goal, last_mission_date").order("user_id").range(a, b)),
     fetchAll((a, b) => reader.from("research_consent").select("user_id, consent_version, revoked_at, accepted_at").order("accepted_at", { ascending: false }).range(a, b)),
     fetchAll((a, b) => reader.from("wellbeing_checkins").select("user_id, checkin_date, mood, stress, energy, social, sleep_hours, checkin_local_hour, response_seconds").gte("checkin_date", since).order("checkin_date").order("user_id").range(a, b)),
@@ -68,7 +77,7 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
   }
 
 
-      return { profiles, consents, checkins, missions, tasks, scales: scales.map((s) => ({ ...s, raw_score: Number(s.raw_score), max_score: Number(s.max_score), answered_at: String(s.answered_at) })), emails };
+      return withoutStaff({ profiles, consents, checkins, missions, tasks, scales: scales.map((s) => ({ ...s, raw_score: Number(s.raw_score), max_score: Number(s.max_score), answered_at: String(s.answered_at) })), emails }, staff);
     },
     async loadDetail(uid, since30) {
     // Defensa adicional a RLS: el permiso actual, no el de la fecha de la misión.
@@ -149,9 +158,9 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
   },
 
     async loadConsents() {
-      const { data, error } = await reader.from('research_consent').select('user_id, consent_version, revoked_at, accepted_at').order('accepted_at', { ascending: false });
+      const [staff, { data, error }] = await Promise.all([staffIds(), reader.from('research_consent').select('user_id, consent_version, revoked_at, accepted_at').order('accepted_at', { ascending: false })]);
       if (error) throw new Error('No se pudo consultar el consentimiento.');
-      return data ?? [];
+      return (data ?? []).filter((c) => !staff.has(c.user_id));
     },
     async loadDataset(dataset, ids) {
       const tables = { checkins: 'wellbeing_checkins', task_events: 'task_events', missions: 'mission_completions', predictions: 'wellbeing_predictions', scales: 'wellbeing_scales' } as const;
@@ -160,7 +169,8 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
     },
     loadActiveCompass: () => loadActiveCompassParams(supabase),
     async loadTrainingSnapshot(since) {
-      const [profiles, consents, checkins, missions, tasks, scales, participants] = await Promise.all([
+      const [staff, profiles, consents, checkins, missions, tasks, scales, participants] = await Promise.all([
+        staffIds(),
         fetchAll((a, b) => reader.from('profiles').select('user_id, archetype, daily_goal').order('user_id').range(a, b)),
         fetchAll((a, b) => reader.from('research_consent').select('user_id, consent_version, revoked_at, accepted_at').order('accepted_at', { ascending: false }).range(a, b)),
         fetchAll((a, b) => reader.from('wellbeing_checkins').select('user_id, checkin_date, mood, stress, energy, social, sleep_hours, checkin_local_hour, response_seconds').gte('checkin_date', since).order('checkin_date').order('user_id').range(a, b)),
@@ -170,10 +180,10 @@ export function buildAdminDeps(supabase: SupabaseClient<Database>, getIdentityCl
         // Solo la usan casos de uso del rol de investigación (psicología nunca la ve).
         fetchAll((a, b) => reader.from('participant_profile').select('user_id, age_band, gender, semester_band').order('user_id').range(a, b)),
       ]);
-      return {
+      return withoutStaff({
         profiles, consents, checkins, missions, tasks, participants,
         scales: scales.map((s) => ({ ...s, raw_score: Number(s.raw_score), max_score: Number(s.max_score), answered_at: String(s.answered_at) })),
-      };
+      }, staff);
     },
     async loadCompassVersions() {
       const { data } = await supabase.from('model_versions').select('version, description, active, created_at, metrics, params').eq('kind', 'brujula').order('created_at', { ascending: false }).limit(20);

@@ -12,7 +12,6 @@ export interface UserSettings {
 
 export interface UserData {
   name: string;
-  avatar: number;
   archetype: number | null;
   level: number;
   xp: number;
@@ -22,7 +21,6 @@ export interface UserData {
   lastMissionDate: string | null;
   completedMissions: string[];
   missionHistory: { id: string; title: string; date: string; xp: number }[];
-  inventory: string[];
   items: InventoryItem[];
   effects: ActiveEffect[];
   stats: UserStats;
@@ -35,7 +33,6 @@ export interface UserData {
 
 export const DEFAULT_USER: UserData = {
   name: "Héroe",
-  avatar: 0,
   archetype: null,
   level: 1,
   xp: 0,
@@ -45,7 +42,6 @@ export const DEFAULT_USER: UserData = {
   lastMissionDate: null,
   completedMissions: [],
   missionHistory: [],
-  inventory: [],
   items: [],
   effects: [],
   stats: { bienestar: 50, resiliencia: 50, energia: 50, claridad: 50 },
@@ -67,7 +63,6 @@ export function toUserData(data: ProgressPayload | undefined): UserData {
   return data?.profile
     ? {
         name: data.profile.name,
-        avatar: data.profile.avatar,
         archetype: data.profile.archetype,
         level: data.profile.level,
         xp: data.profile.xp,
@@ -82,7 +77,6 @@ export function toUserData(data: ProgressPayload | undefined): UserData {
           date: new Date(h.completed_at).toDateString(),
           xp: h.xp_earned,
         })),
-        inventory: data.inventory ?? [],
         items: data.items ?? [],
         effects: data.effects ?? [],
         stats: data.stats ?? DEFAULT_USER.stats,
@@ -110,6 +104,6 @@ export function toUserData(data: ProgressPayload | undefined): UserData {
 }
 
 /** Actualiza el perfil antes de que otra pantalla consulte el mismo progreso. */
-export function mergeProfile(data: ProgressPayload | undefined, updates: Partial<Pick<UserData, 'name' | 'avatar' | 'archetype'>>): ProgressPayload | undefined {
+export function mergeProfile(data: ProgressPayload | undefined, updates: Partial<Pick<UserData, 'name' | 'archetype'>>): ProgressPayload | undefined {
   return data ? { ...data, profile: { ...data.profile, ...updates } } : data;
 }

@@ -64,10 +64,9 @@ export async function updateConsent<P>(
   deps: WellbeingDeps<P>,
   userId: string,
   accepted: boolean,
-  wearablesOptIn = false,
   shareWriting = false,
 ): Promise<P> {
-  if (accepted) await deps.consent.accept(userId, wearablesOptIn, shareWriting);
+  if (accepted) await deps.consent.accept(userId, shareWriting);
   else await deps.consent.revokeAndPurge(userId);
   return deps.reader.load(userId);
 }

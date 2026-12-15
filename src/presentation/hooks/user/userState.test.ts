@@ -4,17 +4,17 @@ import type { ProgressPayload } from '@/service/server-functions/progress.functi
 import { mergeProfile, toUserData } from './userState';
 
 const progress: ProgressPayload = {
-  profile: { user_id: 'usuario', name: 'Jorge', avatar: 2, archetype: 3, level: 4, xp: 120, coins: 220, gems: 9, streak: 6, last_mission_date: '2026-10-21', onboarded: true, daily_goal: 5, theme: 'light', text_size: 'large' },
+  profile: { user_id: 'usuario', name: 'Jorge', archetype: 3, level: 4, xp: 120, coins: 220, gems: 9, streak: 6, last_mission_date: '2026-10-21', onboarded: true, daily_goal: 5, theme: 'light', text_size: 'large' },
   stats: { bienestar: 61, resiliencia: 62, energia: 63, claridad: 64 },
   attributes: { resiliencia: 41, empatia: 42, mindfulness: 43, autoconocimiento: 44, conexion_social: 75, creatividad: 46 },
   history: [{ id: 'registro', mission_id: 'respirar', title: 'Respiración', xp_earned: 35, is_ar: false, completed_at: '2026-10-21T12:00:00Z', completed_date: '2026-10-21' }],
-  inventory: ['Escudo'], items: [{ id: 'objeto', item_key: 'escudo', item_name: 'Escudo', quantity: 2, kind: 'consumable', equipped: false }],
+  items: [{ id: 'objeto', item_key: 'escudo', quantity: 2, kind: 'consumable', equipped: false }],
   effects: [{ id: 'efecto', item_key: 'escudo', effect: 'streak_shield', magnitude: 1, uses_left: 1, expires_at: null }], achievements: ['primera_mision'], pathDone: [],
 };
 describe('Traducción del progreso', () => {
   it('mantiene los valores reales de progreso y preferencias', () => {
     const user = toUserData(progress);
-    expect([user.name, user.avatar, user.archetype, user.level, user.xp, user.coins, user.gems, user.streak]).toEqual(['Jorge', 2, 3, 4, 120, 220, 9, 6]);
+    expect([user.name, user.archetype, user.level, user.xp, user.coins, user.gems, user.streak]).toEqual(['Jorge', 3, 4, 120, 220, 9, 6]);
     expect(user.settings).toEqual({ theme: 'light', textSize: 'large', dailyGoal: 5, onboarded: true });
     expect(user.stats).toEqual({ bienestar: 61, resiliencia: 62, energia: 63, claridad: 64 });
   });

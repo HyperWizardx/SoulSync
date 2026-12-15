@@ -46,12 +46,11 @@ function AIPage() {
     <ConsentCard
       accepted={data.consent.accepted}
       acceptedAt={data.consent.acceptedAt}
-      wearablesOptIn={data.consent.wearablesOptIn}
       shareWriting={data.consent.shareWriting}
       onShareWritingChange={(share) => writingShare.mutate(share)}
       sharePending={writingShare.isPending}
       pending={consent.isPending}
-      onChange={(accepted, wearablesOptIn, shareWriting) => consent.mutate({ accepted, wearablesOptIn, shareWriting })}
+      onChange={(accepted, shareWriting) => consent.mutate({ accepted, shareWriting })}
       outdated={!data.consent.accepted && !!data.consent.consentVersion && data.consent.consentVersion !== data.consent.currentVersion}
     />
   );

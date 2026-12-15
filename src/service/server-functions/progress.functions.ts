@@ -14,7 +14,6 @@ export type ProgressPayload = {
   profile: {
     user_id: string;
     name: string;
-    avatar: number;
     archetype: number | null;
     level: number;
     xp: number;
@@ -36,7 +35,6 @@ export type ProgressPayload = {
     id: string; mission_id: string; title: string; xp_earned: number;
     is_ar: boolean; completed_at: string; completed_date: string;
   }>;
-  inventory: string[];
   items: InventoryItem[];
   effects: ActiveEffect[];
   achievements: string[];
@@ -47,7 +45,6 @@ export type ProgressPayload = {
 export type InventoryItem = {
   id: string;
   item_key: string;
-  item_name: string;
   quantity: number;
   kind: string;
   equipped: boolean;
@@ -95,7 +92,7 @@ export const getProgress = createServerFn({ method: "GET" })
     }
 
     const profile = pRes.data ?? {
-      user_id: userId, name: "Héroe", avatar: 0, archetype: null,
+      user_id: userId, name: "Héroe", archetype: null,
       level: 1, xp: 0, coins: 100, gems: 5, streak: 0, last_mission_date: null,
       onboarded: false, daily_goal: 3, theme: "dark", text_size: "normal",
     };
@@ -109,7 +106,6 @@ export const getProgress = createServerFn({ method: "GET" })
       profile: {
         user_id: profile.user_id,
         name: profile.name,
-        avatar: profile.avatar,
         archetype: profile.archetype,
         level: profile.level,
         xp: profile.xp,
@@ -141,11 +137,9 @@ export const getProgress = createServerFn({ method: "GET" })
         xp_earned: h.xp_earned, is_ar: h.is_ar,
         completed_at: h.completed_at, completed_date: h.completed_date,
       })),
-      inventory: (iRes.data ?? []).map((r) => r.item_name),
       items: (iRes.data ?? []).map((r) => ({
         id: r.id as string,
-        item_key: (r.item_key as string | null) ?? "",
-        item_name: r.item_name as string,
+        item_key: r.item_key as string,
         quantity: (r.quantity as number | null) ?? 1,
         kind: (r.kind as string | null) ?? "consumable",
         equipped: Boolean(r.equipped),
@@ -166,10 +160,9 @@ export const getProgress = createServerFn({ method: "GET" })
     };
   });
 
-/** Lo único del perfil que el estudiante puede cambiar: nombre, avatar y arquetipo (0–3). */
+/** Lo único del perfil que el estudiante puede cambiar: nombre y arquetipo (0–3). */
 const ProfileUpdate = z.object({
   name: z.string().trim().min(1).max(40).optional(),
-  avatar: z.number().int().min(0).max(20).optional(),
   archetype: z.number().int().min(0).max(3).nullable().optional(),
 });
 
@@ -239,13 +232,12 @@ export const getProfileSummary = createServerFn({ method: "GET" })
 
 
 /**
- * Migración de la versión antigua que guardaba todo en el teléfono. Solo se traen el nombre,
- * el avatar y el arquetipo: el progreso (nivel, XP, monedas, inventario…) lo calcula el
+ * Migración de la versión antigua que guardaba todo en el teléfono. Solo se traen el nombre
+ * y el arquetipo: el progreso (nivel, XP, monedas, inventario…) lo calcula el
  * servidor y nunca se acepta desde el navegador. Los campos de más se descartan.
  */
 const MigrateSchema = z.object({
   name: z.string().trim().min(1).max(40).optional().catch(undefined),
-  avatar: z.number().int().min(0).max(20).optional().catch(undefined),
   archetype: z.number().int().min(0).max(3).nullable().optional().catch(undefined),
 });
 
@@ -254,9 +246,8 @@ export const migrateLocalProgress = createServerFn({ method: "POST" })
   .inputValidator((d) => MigrateSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const profUpdate: { name?: string; avatar?: number; archetype?: number | null } = {};
+    const profUpdate: { name?: string; archetype?: number | null } = {};
     if (data.name !== undefined) profUpdate.name = data.name;
-    if (data.avatar !== undefined) profUpdate.avatar = data.avatar;
     if (data.archetype !== undefined) profUpdate.archetype = data.archetype;
     if (Object.keys(profUpdate).length) {
       const writer = await gameWriter(supabase);

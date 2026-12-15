@@ -27,7 +27,7 @@ export const Route = createFileRoute("/store")({
 function StorePage() {
   const { user, isLoading, loadError, retry, retrying, buyItem, useItem: applyItem, toggleEquip, storeBusy } = useUserStore();
 
-  const owned = (item: StoreItem) => user.items.find((i) => i.item_name === item.name);
+  const owned = (item: StoreItem) => user.items.find((i) => i.item_key === item.key);
   const equippedCount = user.items.filter((i) => i.equipped).length;
 
   const activeEffects = user.effects.map((e) => {
@@ -36,7 +36,7 @@ function StorePage() {
   });
 
   const handleBuy = async (item: StoreItem) => {
-    const ok = await buyItem(item.name, item.price, item.currency);
+    const ok = await buyItem(item.key, item.price, item.currency);
     if (ok) toast.success(`¡Compraste ${item.name}!`, { icon: <GameIcon name={item.icon} className="h-5 w-5 text-soul-gold" /> });
   };
 

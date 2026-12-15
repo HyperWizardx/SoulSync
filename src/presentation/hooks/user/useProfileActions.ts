@@ -12,7 +12,7 @@ export function useProfileActions() {
   const updateSettingsFn = useServerFn(updateSettings);
   const invalidate = () => qc.invalidateQueries({ queryKey: ['progress'] });
   const profileMut = useMutation({
-    mutationFn: (d: { name?: string; avatar?: number; archetype?: number | null }) =>
+    mutationFn: (d: { name?: string; archetype?: number | null }) =>
       updateProfileFn({ data: d }),
     onSuccess: (_result, variables) => {
       // Aplica los cambios al cache de inmediato (no solo invalidate, que
@@ -44,7 +44,7 @@ export function useProfileActions() {
   });
 
   const updateUser = useCallback(
-    (updates: Partial<Pick<UserData, "name" | "avatar" | "archetype">>) => {
+    (updates: Partial<Pick<UserData, "name" | "archetype">>) => {
       return profileMut.mutateAsync(updates);
     },
     [profileMut]

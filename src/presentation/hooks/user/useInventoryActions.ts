@@ -12,7 +12,7 @@ export function useInventoryActions() {
   const toggleEquipFn = useServerFn(toggleEquip);
   const invalidate = () => qc.invalidateQueries({ queryKey: ['progress'] });
   const buyMut = useMutation({
-    mutationFn: (d: { itemName: string; price: number; currency: "coins" | "gems" }) =>
+    mutationFn: (d: { itemKey: string; price: number; currency: "coins" | "gems" }) =>
       buyItemFn({ data: d }),
     onSuccess: (res) => {
       for (const code of res.unlockedAchievements ?? []) emitFeedback({ type: "achievement", code });
@@ -39,9 +39,9 @@ export function useInventoryActions() {
   });
 
   const buyItemAction = useCallback(
-    async (itemName: string, price: number, currency: "coins" | "gems") => {
+    async (itemKey: string, price: number, currency: "coins" | "gems") => {
       try {
-        await buyMut.mutateAsync({ itemName, price, currency });
+        await buyMut.mutateAsync({ itemKey, price, currency });
         return true;
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "No se pudo comprar");

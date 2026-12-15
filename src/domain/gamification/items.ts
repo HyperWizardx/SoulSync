@@ -176,10 +176,6 @@ export function getItem(key: string): StoreItem | undefined {
   return STORE_ITEMS.find((i) => i.key === key);
 }
 
-export function getItemByName(name: string): StoreItem | undefined {
-  return STORE_ITEMS.find((i) => i.name === name);
-}
-
 export const RARITY_CLASS: Record<StoreItem["rarity"], string> = {
   Común: "bg-secondary text-muted-foreground",
   Raro: "bg-soul-teal/20 text-soul-teal",

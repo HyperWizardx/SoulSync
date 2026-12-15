@@ -24,7 +24,7 @@ import {
   achievementProgress,
   type AchievementContext,
 } from "@/domain/gamification/achievements";
-import { getItem, getItemByName } from "@/domain/gamification/items";
+import { getItem } from "@/domain/gamification/items";
 import { XP_PER_LEVEL } from "@/domain/gamification/progression";
 import { attributeSourceCategory } from "@/domain/gamification/missionsData";
 import type { TaskCategoryName, UserAttributes } from "@/domain/gamification/rewards";
@@ -402,13 +402,13 @@ function ProfilePage() {
           ) : (
             <div className="mt-3 space-y-2">
               {user.items.map((inv) => {
-                const item = getItem(inv.item_key) ?? getItemByName(inv.item_name);
+                const item = getItem(inv.item_key);
                 const active = user.effects.some((e) => e.item_key === inv.item_key);
                 return (
                   <div key={inv.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-soul-gold/10 text-soul-gold"><GameIcon name={item?.icon ?? "present"} className="h-6 w-6" /></span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-foreground">{inv.item_name}</p>
+                      <p className="truncate text-sm font-medium text-foreground">{item?.name ?? inv.item_key}</p>
                       <p className="truncate text-xs text-muted-foreground">{item?.desc ?? ""}</p>
                     </div>
                     <span className="text-xs text-muted-foreground">

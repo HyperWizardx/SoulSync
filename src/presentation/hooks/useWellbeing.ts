@@ -45,7 +45,7 @@ export function useWellbeing() {
   });
 
   const consent = useMutation({
-    mutationFn: (data: { accepted: boolean; wearablesOptIn?: boolean; shareWriting?: boolean }) => consentFn({ data }),
+    mutationFn: (data: { accepted: boolean; shareWriting?: boolean }) => consentFn({ data }),
     onSuccess: (data, vars) => {
       setPayload(data);
       toast.success(vars.accepted ? "Consentimiento registrado" : "Consentimiento revocado y datos eliminados");

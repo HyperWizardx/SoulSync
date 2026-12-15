@@ -16,8 +16,8 @@ type Db = SupabaseClient<Database>;
 /** Consentimiento persistido en `research_consent`. */
 export const supabaseConsentRepository = (db: Db): ConsentRepository => ({
   hasActiveConsent: (userId) => hasActiveConsent(db, userId),
-  async accept(userId, wearablesOptIn, shareWriting) {
-    await db.from("research_consent").insert({ user_id: userId, consent_version: CONSENT_VERSION, wearables_opt_in: wearablesOptIn, share_writing: shareWriting });
+  async accept(userId, shareWriting) {
+    await db.from("research_consent").insert({ user_id: userId, consent_version: CONSENT_VERSION, share_writing: shareWriting });
   },
   async setShareWriting(userId, share) {
     const { error } = await db.from("research_consent").update({ share_writing: share }).eq("user_id", userId).is("revoked_at", null);

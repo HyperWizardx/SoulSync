@@ -228,8 +228,7 @@ export type Database = {
           acquired_at: string
           equipped: boolean
           id: string
-          item_key: string | null
-          item_name: string
+          item_key: string
           kind: string
           quantity: number
           user_id: string
@@ -239,8 +238,7 @@ export type Database = {
           acquired_at?: string
           equipped?: boolean
           id?: string
-          item_key?: string | null
-          item_name: string
+          item_key: string
           kind?: string
           quantity?: number
           user_id: string
@@ -249,8 +247,7 @@ export type Database = {
           acquired_at?: string
           equipped?: boolean
           id?: string
-          item_key?: string | null
-          item_name?: string
+          item_key?: string
           kind?: string
           quantity?: number
           user_id?: string
@@ -458,7 +455,6 @@ export type Database = {
       profiles: {
         Row: {
           archetype: number | null
-          avatar: number
           coins: number
           created_at: string
           daily_goal: number
@@ -477,7 +473,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archetype?: number | null
-          avatar?: number
           coins?: number
           created_at?: string
           daily_goal?: number
@@ -495,7 +490,6 @@ export type Database = {
         }
         Update: {
           archetype?: number | null
-          avatar?: number
           coins?: number
           created_at?: string
           daily_goal?: number
@@ -563,7 +557,6 @@ export type Database = {
           share_writing: boolean
           updated_at: string
           user_id: string
-          wearables_opt_in: boolean
         }
         ComputedFields: never
         Insert: {
@@ -575,7 +568,6 @@ export type Database = {
           share_writing?: boolean
           updated_at?: string
           user_id: string
-          wearables_opt_in?: boolean
         }
         Update: {
           accepted_at?: string
@@ -586,7 +578,6 @@ export type Database = {
           share_writing?: boolean
           updated_at?: string
           user_id?: string
-          wearables_opt_in?: boolean
         }
         Relationships: []
       }
