@@ -241,7 +241,7 @@ function AuthPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center overflow-hidden bg-background px-6 pb-10 pt-4">
+    <main className="relative flex min-h-screen flex-col items-center overflow-hidden bg-background px-6 pb-10 pt-4">
       <AdventureBackdrop />
 
       <div className="relative z-10 flex w-full max-w-[400px] items-center">
@@ -370,6 +370,6 @@ function AuthPage() {
           )
         )}
       </div>
-    </div>
+    </main>
   );
 }

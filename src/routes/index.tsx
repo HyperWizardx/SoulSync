@@ -60,7 +60,7 @@ function SplashPage() {
   const hero = getArchetypeStyle(current.archetype);
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center overflow-hidden bg-background px-6 pb-10 pt-10">
+    <main className="relative flex min-h-screen flex-col items-center overflow-hidden bg-background px-6 pb-10 pt-10">
       <AdventureBackdrop />
 
       <header className="relative z-10 text-center">
@@ -135,6 +135,6 @@ function SplashPage() {
         )}
         <p className="mt-4 text-center text-xs text-muted-foreground/70">Seguro · IA ética · Con evidencia</p>
       </div>
-    </div>
+    </main>
   );
 }

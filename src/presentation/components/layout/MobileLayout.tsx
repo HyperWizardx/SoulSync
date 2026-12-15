@@ -26,7 +26,8 @@ export function MobileLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="mx-auto min-h-screen max-w-[430px] bg-background pb-20">
-      <PageTransition>{children}</PageTransition>
+      {/* Región principal para lectores de pantalla (la navegación inferior queda fuera). */}
+      <main><PageTransition>{children}</PageTransition></main>
       <ReminderNudge />
       <BottomNav />
     </div>

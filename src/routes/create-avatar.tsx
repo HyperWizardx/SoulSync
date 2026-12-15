@@ -68,7 +68,7 @@ function CreateAvatarPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-background px-6 pt-8">
+    <main className="relative flex min-h-screen flex-col bg-background px-6 pt-8">
       <StarField />
 
       {/* Recorrido de la primera vez y progreso dentro de este paso */}
@@ -208,6 +208,6 @@ function CreateAvatarPage() {
           </button>
         )}
       </div>
-    </div>
+    </main>
   );
 }
