@@ -315,8 +315,8 @@ function MissionsPage() {
         return (
           <section key={s.key} aria-label={s.label}>
             <div className="mb-2 flex items-end justify-between">
-              <div>
-                <h2 className="flex items-center gap-2 font-cinzel font-semibold text-foreground"><GameIcon name={s.icon} className="h-4 w-4 text-primary" /> {s.label}</h2>
+              <div className="min-w-0 flex-1 pr-3">
+                <h2 className="ornament-title font-cinzel font-semibold text-foreground"><GameIcon name={s.icon} className="h-4 w-4 text-primary" /> {s.label}</h2>
                 <p className="text-xs text-muted-foreground">{s.hint}</p>
               </div>
               <span className="text-xs text-muted-foreground">{done}/{s.missions.length} hoy</span>

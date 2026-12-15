@@ -20,7 +20,7 @@ export function PathCard({ id, done, doneToday, onStart }: Props) {
   const completed = steps.filter((s) => done.has(s.id)).length;
   const next = steps.find((s) => !done.has(s.id));
   return (
-    <section className="rounded-2xl border border-soul-gold/40 bg-gradient-to-b from-soul-gold/10 to-card p-4">
+    <section className="ornate-corners rounded-2xl border border-soul-gold/40 bg-gradient-to-b from-soul-gold/10 to-card p-4">
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-soul-gold">
           <GameIcon name="path-distance" className="h-4 w-4" /> Ruta de la OMS

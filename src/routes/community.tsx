@@ -56,7 +56,7 @@ function CommunityPage() {
         {/* Misiones sociales reales: abren la misión y cuentan para tu progreso */}
         <section className="mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="font-cinzel font-semibold text-foreground">Misiones sociales</h2>
+            <h2 className="ornament-title flex-1 pr-3 font-cinzel font-semibold text-foreground">Misiones sociales</h2>
             <span className="text-xs text-muted-foreground">{social30} en 30 días</span>
           </div>
           <div className="mt-3 space-y-2">
@@ -98,7 +98,7 @@ function CommunityPage() {
         {/* Vista previa de la red de apoyo: datos de ejemplo, sin conexión real todavía */}
         <section className="mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="font-cinzel font-semibold text-foreground">Red de apoyo</h2>
+            <h2 className="ornament-title flex-1 pr-3 font-cinzel font-semibold text-foreground">Red de apoyo</h2>
             <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">Próximamente</span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">

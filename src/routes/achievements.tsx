@@ -2,7 +2,7 @@
 // para que en el móvil se vean más logros sin desplazarse tanto. El progreso es el real del servidor.
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, Coins, Gem, Trophy } from "lucide-react";
+import { Check, Trophy } from "lucide-react";
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { MobileLayout } from "@/presentation/components/layout/MobileLayout";
 import { BackButton } from "@/presentation/components/layout/BackButton";
@@ -91,8 +91,8 @@ function AchievementsPage() {
           )}
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-soul-gold">
             <span>+{reward.xp} XP</span>
-            <span className="flex items-center gap-0.5"><Coins className="h-3 w-3" aria-hidden />{reward.coins}</span>
-            {reward.gems > 0 && <span className="flex items-center gap-0.5 text-primary"><Gem className="h-3 w-3" aria-hidden />{reward.gems}</span>}
+            <span className="flex items-center gap-0.5"><GameIcon name="two-coins" className="h-3 w-3" />{reward.coins}</span>
+            {reward.gems > 0 && <span className="flex items-center gap-0.5 text-primary"><GameIcon name="cut-diamond" className="h-3 w-3" />{reward.gems}</span>}
           </p>
         </div>
       </div>
@@ -163,7 +163,7 @@ function AchievementsPage() {
           const total = ACHIEVEMENTS.filter((a) => a.group === g.key).length;
           return (
             <section key={g.key}>
-              <h2 className="mt-6 text-sm font-semibold text-foreground">
+              <h2 className="ornament-title mt-6 text-sm font-semibold text-foreground">
                 {g.label} <span className="text-xs font-normal text-muted-foreground">({done}/{total})</span>
               </h2>
               <div className="mt-2 grid grid-cols-2 gap-3">{items.map(renderCard)}</div>

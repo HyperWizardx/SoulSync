@@ -246,7 +246,7 @@ function ProfilePage() {
         )}
 
         {/* Avatar Card */}
-        <div className="mt-4 flex flex-col items-center rounded-2xl border border-border bg-gradient-to-b from-primary/10 to-card p-6">
+        <div className="ornate-corners mt-4 flex flex-col items-center rounded-2xl border border-soul-gold/25 bg-gradient-to-b from-primary/10 to-card p-6">
           <AuraHalo aura={wellbeing.data?.aura} color={archStyle.glow} showLabel={false}>
           <div className="relative">
             <MiniAvatar3D archetype={user.archetype} size={140} glowColor={archStyle.glow} exposure={archStyle.exposure} />
@@ -312,7 +312,7 @@ function ProfilePage() {
 
         {/* Trofeos */}
         <div className="mt-6">
-          <h2 className="font-cinzel font-semibold text-foreground">Trofeos</h2>
+          <h2 className="ornament-title font-cinzel font-semibold text-foreground">Trofeos</h2>
           <p className="text-xs text-muted-foreground">Las hazañas que llevas acumuladas en tu aventura.</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {trophies.map((t) => (
@@ -331,7 +331,7 @@ function ProfilePage() {
           className="mt-6 block rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/50 active:scale-[0.98]"
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-cinzel font-semibold text-foreground">Logros</h2>
+            <h2 className="ornament-title flex-1 pr-3 font-cinzel font-semibold text-foreground">Logros</h2>
             <span className="flex items-center gap-1 text-xs font-semibold text-primary">
               {unlocked.size}/{ACHIEVEMENTS.length} <ChevronRight className="h-4 w-4" aria-hidden />
             </span>
@@ -351,7 +351,7 @@ function ProfilePage() {
 
         {/* Attributes */}
         <div className="mt-6">
-          <h2 className="font-cinzel font-semibold text-foreground">Atributos de tu héroe</h2>
+          <h2 className="ornament-title font-cinzel font-semibold text-foreground">Atributos de tu héroe</h2>
           <p className="text-xs text-muted-foreground">Entrena cada atributo con el tipo de misión que lo hace crecer. Toca uno para ver cómo.</p>
           <div className="mt-3 space-y-3">
             {attributes.map((attr) => {
@@ -394,7 +394,7 @@ function ProfilePage() {
 
         {/* Inventario */}
         <div className="mt-6">
-          <h2 className="font-cinzel font-semibold text-foreground">Mochila</h2>
+          <h2 className="ornament-title font-cinzel font-semibold text-foreground">Mochila</h2>
           {user.items.length === 0 ? (
             <p className="mt-2 text-xs text-muted-foreground">
               Tu mochila está vacía. <Link to="/store" className="text-primary underline">Pasa por la tienda</Link> y equípate para tus próximas misiones.
@@ -448,7 +448,7 @@ function ProfilePage() {
 
         {/* Evolución semanal */}
         <div className="mt-6">
-          <h2 className="font-cinzel font-semibold text-foreground mb-3">Tu semana de aventura</h2>
+          <h2 className="ornament-title font-cinzel font-semibold text-foreground mb-3">Tu semana de aventura</h2>
           <WeeklyChart />
         </div>
 

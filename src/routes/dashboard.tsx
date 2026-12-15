@@ -1,5 +1,6 @@
 import { GameIcon } from "@/presentation/components/icons/GameIcon";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useInView } from "motion/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MobileLayout } from "@/presentation/components/layout/MobileLayout";
 import { ChevronRight, MessageCircle, ShoppingBag, Users } from "lucide-react";
@@ -20,6 +21,7 @@ import { SupportBanner } from "@/presentation/components/wellbeing/SupportSheet"
 import { supportReasons } from "@/domain/wellbeing/support";
 import { IntegratedStatus } from "@/presentation/components/wellbeing/IntegratedStatus";
 import { SEASON_COPY } from "@/domain/world/world";
+import { WorldDiorama } from "@/presentation/components/world/WorldDiorama";
 import { CompanionChat } from "@/presentation/components/companion/CompanionChat";
 import type { CompanionContext, CompanionMood } from "@/domain/companion/dialogue";
 
@@ -58,6 +60,9 @@ function DashboardPage() {
   const activeZone = world?.zones.filter((z) => z.unlocked).sort((a, b) => b.progress - a.progress)[0] ?? null;
   // Conversación guiada con el héroe: se abre bajo el avatar y lo hace celebrar en los turnos alegres.
   const [chatOpen, setChatOpen] = useState(false);
+  // La miniatura 3D de tu zona se monta al acercarse a la vista (no descarga nada si no se baja hasta ahí).
+  const worldRef = useRef<HTMLAnchorElement>(null);
+  const worldInView = useInView(worldRef, { once: true, margin: "200px" });
   const [chatMood, setChatMood] = useState<CompanionMood>("calma");
   const showSupport = supportReasons({ riskLevel: wb?.prediction?.riskLevel, safetyFlags: wb?.prediction?.safetyFlags, lastScale: wb?.lastScale }).length > 0;
   const companionContext = useMemo<Omit<CompanionContext, "recommendation">>(() => ({
@@ -95,7 +100,7 @@ function DashboardPage() {
         )}
 
         {/* El héroe primero; justo debajo, lo de hoy (check-in, siguiente misión y meta diaria). */}
-        <Reveal index={0} className="mt-4 flex flex-col items-center rounded-2xl border border-border bg-card p-4">
+        <Reveal index={0} className="ornate-corners mt-4 flex flex-col items-center rounded-2xl border border-soul-gold/25 bg-card p-4">
           <AuraHalo aura={wb?.aura} color={archStyle.glow} showLabel={false}>
             <MiniAvatar3D archetype={user.archetype} size={176} glowColor={archStyle.glow} exposure={archStyle.exposure} celebrating={greeting || (chatOpen && chatMood === "celebra")} gestures />
           </AuraHalo>
@@ -142,9 +147,15 @@ function DashboardPage() {
         </Reveal>
 
         <Reveal index={3}>
-        <Link to="/world" className="mt-4 block rounded-2xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between">
-            <div>
+        <Link ref={worldRef} to="/world" className="mt-4 block rounded-2xl border border-border bg-card p-3">
+          <div className="flex items-center gap-3">
+            {/* Tu zona más avanzada, con la luz y el clima de la estación actual. */}
+            {world && activeZone && worldInView ? (
+              <WorldDiorama zone={activeZone.key} icon={activeZone.icon} progress={activeZone.progress} unlocked season={world.season} className="h-24 w-28 shrink-0 rounded-xl bg-secondary/40" />
+            ) : (
+              <span className="flex h-24 w-28 shrink-0 items-center justify-center rounded-xl bg-secondary/40 text-muted-foreground" aria-hidden><GameIcon name={activeZone?.icon ?? "world"} className="h-8 w-8" /></span>
+            )}
+            <div className="min-w-0 flex-1">
               <p className="text-xs text-muted-foreground">Tu Mundo</p>
               <p className="font-cinzel font-semibold">
                 {world ? SEASON_COPY[world.season].label : "Tierras por despertar"}
@@ -161,7 +172,7 @@ function DashboardPage() {
         </Reveal>
 
         <Reveal index={4} className="mt-6">
-          <h2 className="font-cinzel font-semibold">Estado de tu héroe</h2>
+          <h2 className="ornament-title font-cinzel font-semibold">Estado de tu héroe</h2>
           <div className="mt-3">
             <IntegratedStatus
               missionHistory={user.missionHistory}

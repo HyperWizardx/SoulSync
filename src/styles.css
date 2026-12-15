@@ -125,6 +125,38 @@
     animation: chart-reveal 0.9s ease-out both;
   }
 
+  /* Esquinas doradas de filigrana para las tarjetas destacadas (héroe, ruta de la OMS): una sola capa sin imágenes. */
+  .ornate-corners {
+    position: relative;
+  }
+  .ornate-corners::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23e2b24a%27 stroke-linecap=%27round%27%3E%3Cg transform=%27matrix(1 0 0 1 0 0)%27%3E%3Cpath d=%27M1.5 22V9.5Q1.5 1.5 9.5 1.5H22%27 stroke-width=%271.4%27/%3E%3Cpath d=%27M5.5 15V10.5Q5.5 5.5 10.5 5.5H15%27 stroke-width=%271%27 opacity=%27.55%27/%3E%3Ccircle cx=%2722%27 cy=%271.5%27 r=%271.1%27 fill=%27%23e2b24a%27 stroke=%27none%27/%3E%3Ccircle cx=%271.5%27 cy=%2722%27 r=%271.1%27 fill=%27%23e2b24a%27 stroke=%27none%27/%3E%3C/g%3E%3C/svg%3E") top left / 20px 20px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23e2b24a%27 stroke-linecap=%27round%27%3E%3Cg transform=%27matrix(-1 0 0 1 24 0)%27%3E%3Cpath d=%27M1.5 22V9.5Q1.5 1.5 9.5 1.5H22%27 stroke-width=%271.4%27/%3E%3Cpath d=%27M5.5 15V10.5Q5.5 5.5 10.5 5.5H15%27 stroke-width=%271%27 opacity=%27.55%27/%3E%3Ccircle cx=%2722%27 cy=%271.5%27 r=%271.1%27 fill=%27%23e2b24a%27 stroke=%27none%27/%3E%3Ccircle cx=%271.5%27 cy=%2722%27 r=%271.1%27 fill=%27%23e2b24a%27 stroke=%27none%27/%3E%3C/g%3E%3C/svg%3E") top right / 20px 20px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23e2b24a%27 stroke-linecap=%27round%27%3E%3Cg transform=%27matrix(1 0 0 -1 0 24)%27%3E%3Cpath d=%27M1.5 22V9.5Q1.5 1.5 9.5 1.5H22%27 stroke-width=%271.4%27/%3E%3Cpath d=%27M5.5 15V10.5Q5.5 5.5 10.5 5.5H15%27 stroke-width=%271%27 opacity=%27.55%27/%3E%3Ccircle cx=%2722%27 cy=%271.5%27 r=%271.1%27 fill=%27%23e2b24a%27 stroke=%27none%27/%3E%3Ccircle cx=%271.5%27 cy=%2722%27 r=%271.1%27 fill=%27%23e2b24a%27 stroke=%27none%27/%3E%3C/g%3E%3C/svg%3E") bottom left / 20px 20px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23e2b24a%27 stroke-linecap=%27round%27%3E%3Cg transform=%27matrix(-1 0 0 -1 24 24)%27%3E%3Cpath d=%27M1.5 22V9.5Q1.5 1.5 9.5 1.5H22%27 stroke-width=%271.4%27/%3E%3Cpath d=%27M5.5 15V10.5Q5.5 5.5 10.5 5.5H15%27 stroke-width=%271%27 opacity=%27.55%27/%3E%3Ccircle cx=%2722%27 cy=%271.5%27 r=%271.1%27 fill=%27%23e2b24a%27 stroke=%27none%27/%3E%3Ccircle cx=%271.5%27 cy=%2722%27 r=%271.1%27 fill=%27%23e2b24a%27 stroke=%27none%27/%3E%3C/g%3E%3C/svg%3E") bottom right / 20px 20px no-repeat;
+  }
+
+  /* Títulos de sección con un remate: rombo dorado y una línea que se desvanece hasta el borde. */
+  .ornament-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ornament-title::after {
+    content: "";
+    flex: 1;
+    min-width: 1.5rem;
+    height: 8px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 8%27%3E%3Cpath d=%27M4 0L8 4L4 8L0 4Z%27 fill=%27%23e2b24a%27/%3E%3C/svg%3E") left center / 8px 8px no-repeat,
+      linear-gradient(90deg, color-mix(in oklab, var(--soul-gold) 55%, transparent), transparent) 12px center / calc(100% - 12px) 1px no-repeat;
+  }
+
   .animate-star-twinkle {
     animation: star-twinkle 3s ease-in-out infinite;
   }

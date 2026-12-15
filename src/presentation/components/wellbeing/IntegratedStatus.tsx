@@ -117,7 +117,7 @@ export function IntegratedStatus({
 
       <div>
         <div className="flex items-center justify-between">
-          <h2 className="font-cinzel font-semibold">Bitácora reciente</h2>
+          <h2 className="ornament-title flex-1 pr-3 font-cinzel font-semibold">Bitácora reciente</h2>
           <Link to="/missions" className="text-xs text-primary">
             Ir a misiones →
           </Link>

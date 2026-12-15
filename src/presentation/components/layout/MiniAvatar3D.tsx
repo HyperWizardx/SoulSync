@@ -3,7 +3,7 @@ import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { SceneBoundary } from "@/presentation/components/common/SceneBoundary";
 import { useIsClient } from "@/presentation/hooks/useIsClient";
-import { getArchetypeStyle } from "@/domain/identity/archetype";
+import { getArchetypeStyle, withAlpha } from "@/domain/identity/archetype";
 import type { ZoneKey } from "@/domain/world/dioramas";
 const ArchetypeScene = lazy(() => import("@/presentation/components/avatars/ArchetypeScene"));
 
@@ -53,8 +53,18 @@ export function MiniAvatar3D({
       className={`relative transition-transform duration-300 ease-out ${className}`}
       style={{ width: size, height: size, transform: `scale(${scale})`, maxWidth: "100%" }}
     >
-      {/* Con isla de zona el personaje ya tiene suelo: no se dibuja la sombra de color. */}
-      {!zone && <div className="avatar-ground absolute inset-x-8 bottom-3 h-3 rounded-full opacity-60" style={{ background: glowColor ?? style.glow }} />}
+      {/* Sombra suave bajo los pies sobre un leve resplandor del arquetipo (con isla de zona ya hay suelo). */}
+      {!zone && (
+        <div
+          aria-hidden
+          className="absolute inset-x-[18%]"
+          style={{
+            bottom: size * 0.08,
+            height: size * 0.16,
+            background: `radial-gradient(closest-side, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.2) 60%, transparent) center / 62% 55% no-repeat, radial-gradient(closest-side, ${withAlpha(glowColor ?? style.glow, 0.45)}, transparent) center / 100% 100% no-repeat`,
+          }}
+        />
+      )}
       {!ready && <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground" role="status">{slow ? "Tu héroe viene en camino…" : "Invocando a tu héroe…"}</div>}
       {mounted && <SceneBoundary key={archetype} fallback={fallback}><Suspense fallback={null}><ArchetypeScene archetype={archetype} rotate={rotate} interactive={interactive} walking={walking} celebrating={celebrating} facing={facing} zone={zone} gestures={gestures} exposure={exposure} onReady={() => setReady(true)} /></Suspense></SceneBoundary>}
     </div>

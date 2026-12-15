@@ -2,11 +2,12 @@
 // de la pantalla hacia los contadores y se desvanecen.
 import { useEffect, useState } from "react";
 import { m } from "motion/react";
-import { Coins, Gem, Sparkles } from "lucide-react";
+import { GameIcon } from "@/presentation/components/icons/GameIcon";
 import { onFeedback, rewardChips } from "@/shared/feedback";
 
 type Burst = { id: number; chips: ReturnType<typeof rewardChips> };
-const ICONS = { xp: Sparkles, coins: Coins, gems: Gem } as const;
+// Los mismos íconos del juego que la barra de recursos.
+const ICONS = { xp: "sparkles", coins: "two-coins", gems: "cut-diamond" } as const;
 const TONE = { xp: "text-soul-gold", coins: "text-soul-gold", gems: "text-primary" } as const;
 
 export function RewardBurst() {
@@ -23,7 +24,6 @@ export function RewardBurst() {
       {bursts.map((burst) => (
         <div key={burst.id} className="absolute flex gap-2">
           {burst.chips.map((chip, i) => {
-            const Icon = ICONS[chip.kind];
             return (
               <m.span
                 key={chip.kind}
@@ -32,7 +32,7 @@ export function RewardBurst() {
                 animate={{ opacity: [0, 1, 1, 0], y: [24, 0, -40, -220], scale: [0.6, 1.1, 1, 0.8] }}
                 transition={{ duration: 1.4, delay: i * 0.08, times: [0, 0.2, 0.55, 1], ease: "easeOut" }}
               >
-                <Icon className="h-4 w-4" aria-hidden /> {chip.label}
+                <GameIcon name={ICONS[chip.kind]} className="h-4 w-4" /> {chip.label}
               </m.span>
             );
           })}

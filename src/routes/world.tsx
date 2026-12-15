@@ -122,7 +122,7 @@ function WorldPage() {
 
             {/* Zonas */}
             <section className="mt-6">
-              <h2 className="font-cinzel font-semibold text-foreground">Zonas</h2>
+              <h2 className="ornament-title font-cinzel font-semibold text-foreground">Zonas</h2>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {world.zones.map((z, i) => (
                   <Reveal key={z.key} index={i}>
@@ -190,7 +190,7 @@ function WorldPage() {
 
             {/* Crónica de la aventura */}
             <section className="mt-8 pb-4">
-              <h2 className="font-cinzel font-semibold text-foreground">Crónica de tu aventura</h2>
+              <h2 className="ornament-title font-cinzel font-semibold text-foreground">Crónica de tu aventura</h2>
               <p className="mt-1 text-xs text-muted-foreground">
                 Tus misiones, check-ins e hitos, en el orden en que los viviste.
               </p>

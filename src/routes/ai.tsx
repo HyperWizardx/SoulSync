@@ -146,7 +146,7 @@ function AIPage() {
                 )}
 
                 <section>
-                  <h2 className="font-cinzel font-semibold text-foreground">Tus últimas huellas</h2>
+                  <h2 className="ornament-title font-cinzel font-semibold text-foreground">Tus últimas huellas</h2>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Lo que has vivido estos días en tu aventura.
                   </p>

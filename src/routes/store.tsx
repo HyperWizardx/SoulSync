@@ -5,7 +5,7 @@ import { MobileLayout } from "@/presentation/components/layout/MobileLayout";
 import { PageSkeleton } from "@/presentation/components/layout/PageSkeleton";
 import { ErrorState } from "@/presentation/components/common/QueryStatus";
 import { BackButton } from "@/presentation/components/layout/BackButton";
-import { Coins, Gem, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { useUserStore } from "@/presentation/hooks/useUserStore";
 import { STORE_ITEMS, RARITY_CLASS, MAX_EQUIPPED, getItem, type StoreItem } from "@/domain/gamification/items";
 import { toast } from "sonner";
@@ -90,7 +90,7 @@ function StorePage() {
           >
             {item.kind === "permanent" && qty > 0
               ? <><Check className="h-3.5 w-3.5 text-soul-teal" aria-hidden /> Obtenido</>
-              : <>{item.currency === "coins" ? <Coins className="h-3.5 w-3.5 text-soul-gold" aria-hidden /> : <Gem className="h-3.5 w-3.5 text-primary" aria-hidden />}{item.price}</>}
+              : <>{item.currency === "coins" ? <GameIcon name="two-coins" className="h-3.5 w-3.5 text-soul-gold" /> : <GameIcon name="cut-diamond" className="h-3.5 w-3.5 text-primary" />}{item.price}</>}
           </button>
           {qty > 0 && item.kind === "consumable" && (
             <button
@@ -130,14 +130,14 @@ function StorePage() {
 
         <div className="mt-4 flex gap-3">
           <div className="flex flex-1 items-center gap-2 rounded-xl border border-border bg-card p-3">
-            <Coins className="h-5 w-5 text-soul-gold" />
+            <GameIcon name="two-coins" className="h-5 w-5 text-soul-gold" />
             <div>
               <p className="text-lg font-bold text-foreground">{user.coins}</p>
               <p className="text-xs text-muted-foreground">Monedas</p>
             </div>
           </div>
           <div className="flex flex-1 items-center gap-2 rounded-xl border border-border bg-card p-3">
-            <Gem className="h-5 w-5 text-primary" />
+            <GameIcon name="cut-diamond" className="h-5 w-5 text-primary" />
             <div>
               <p className="text-lg font-bold text-foreground">{user.gems}</p>
               <p className="text-xs text-muted-foreground">Gemas</p>
@@ -165,10 +165,10 @@ function StorePage() {
           </div>
         )}
 
-        <h2 className="mt-6 text-sm font-semibold text-foreground">Consumibles</h2>
+        <h2 className="ornament-title mt-6 text-sm font-semibold text-foreground">Consumibles</h2>
         <div className="mt-2 grid grid-cols-2 gap-3">{consumables.map(renderItem)}</div>
 
-        <h2 className="mt-6 text-sm font-semibold text-foreground">
+        <h2 className="ornament-title mt-6 text-sm font-semibold text-foreground">
           Reliquias permanentes <span className="text-xs font-normal text-muted-foreground">(máx. {MAX_EQUIPPED} equipadas)</span>
         </h2>
         <div className="mt-2 grid grid-cols-2 gap-3">{permanents.map(renderItem)}</div>
